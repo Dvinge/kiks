@@ -1,0 +1,31 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/kiks-dark.svg">
+    <img src="assets/kiks-light.svg" width="72" height="72" alt="kiks">
+  </picture>
+</p>
+
+# kiks
+
+See what your website stores before a visitor says yes.
+
+kiks is a free, open-source cookie banner and a scanner that checks it. It is being built in the open, so there is
+nothing to install yet. Watch the repo to follow along.
+
+## What it will do
+
+- **Scan.** `npx kiks scan <url>` opens the site three times: before any choice, after "Reject" and after "Accept". It
+  lists every cookie, every item in browser storage and every other site the page calls, then gives a grade and an
+  image you can share.
+- **Describe.** One `cookies.json` in your repo says what each cookie is for, who sets it and how long it lives. The
+  banner and your cookie page are built from that file, so they can't drift apart.
+- **Ask.** A small banner, as a web component and a React component, where rejecting is as easy as accepting and
+  nothing flashes on load.
+- **Keep it true.** A GitHub Action runs the scan every month. When something new turns up, it opens a pull request
+  with a description of the new cookie for you to check.
+
+kiks reports what it measured. It is not legal advice.
+
+## License
+
+MIT
