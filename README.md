@@ -9,8 +9,10 @@
 
 See what your website stores before a visitor says yes.
 
-kiks is a free, open-source cookie banner and a scanner that checks it. It is being built in the open, so there is
-nothing to install yet. Watch the repo to follow along.
+kiks is a free, open-source cookie banner and a scanner that checks it. It is being built in the open.
+
+**Status: early, not usable yet.** `npx github:Dvinge/kiks --help` shows the planned commands. Watch the repo to follow
+along.
 
 ## What it will do
 
@@ -25,6 +27,19 @@ nothing to install yet. Watch the repo to follow along.
   with a description of the new cookie for you to check.
 
 kiks reports what it measured. It is not legal advice.
+
+## Develop
+
+Node.js 20 or newer. No build step: the source in `src/` is what runs.
+
+```sh
+npm install
+npm run lint
+npm run typecheck
+npm test
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

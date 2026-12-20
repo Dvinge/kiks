@@ -1,0 +1,49 @@
+{
+  "name": "kiks",
+  "version": "0.0.0",
+  "description": "See what your website stores before a visitor says yes: a cookie scanner and banner.",
+  "license": "MIT",
+  "author": "Kasper Dvinge",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dvinge/kiks.git"
+  },
+  "homepage": "https://github.com/Dvinge/kiks#readme",
+  "bugs": "https://github.com/Dvinge/kiks/issues",
+  "keywords": [
+    "cookies",
+    "consent",
+    "gdpr",
+    "cookie-banner",
+    "scanner",
+    "playwright"
+  ],
+  "type": "module",
+  "bin": {
+    "kiks": "bin/kiks.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "assets"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "playwright": "^1.66.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^20.19.43",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "^7.1.2",
+    "vitest": "^4.0.0"
+  }
+}
