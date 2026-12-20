@@ -11,14 +11,49 @@ See what your website stores before a visitor says yes.
 
 kiks is a free, open-source cookie banner and a scanner that checks it. It is being built in the open.
 
-**Status: early.** The scan works; the report, the card and the banner are still being built. Watch the repo to follow
-along.
+**Status: early.** The scan and its report work; the card and the banner are still being built. Watch the repo to
+follow along.
+
+## Usage
 
 ```sh
 npx playwright install chromium   # once: the browser kiks scans with
 npx github:Dvinge/kiks scan example.com
-npx github:Dvinge/kiks scan example.com --json   # the raw result: cookies, storage and requests per visit
 ```
+
+A real run against one of the test pages in this repo, which sets a Google Analytics cookie before anyone clicks:
+
+```text
+$ npx github:Dvinge/kiks scan http://127.0.0.1:8765/sets-ga-before.html
+http://127.0.0.1:8765/sets-ga-before.html
+Grade D
+
+  banner found with Accept and Reject
+  before you click anything: sets 1 tracking cookie
+  after Reject: no tracking cookies, storage or requests
+  after Accept: sets 1 tracking cookie
+  1 other item not on the known tracker list (listed, not graded)
+
+  Before a choice  1 tracking: _ga
+                   0 unknown
+  After Reject     0 tracking
+                   1 unknown: consent
+  After Accept     1 tracking: _ga
+                   1 unknown: consent
+
+How the grade works: https://github.com/Dvinge/kiks/blob/main/docs/grading.md
+```
+
+"Tracking" means the cookie, storage key or request host is on the known tracker list; "unknown" items are listed so
+you can check them, but never lower the grade.
+
+- `--json` prints `{ "result": ..., "grade": ... }`: the raw cookies, storage and requests per visit, and the grade
+  with its reasons and classified items.
+- Exit code: `0` for grade A, B or C, `1` for D or F (so a CI step fails), `2` when the scan could not run (bad URL,
+  site not reachable, timeout), with the reason on stderr.
+- Colour only when the output is a terminal. Set `NO_COLOR=1` to turn it off.
+
+## How the scan works
 
 The scan finds the banner's Accept and Reject buttons by their text (English and Danish) and by the button ids of
 common consent platforms (Cookiebot, OneTrust, CookieYes, Didomi, Usercentrics, cookieconsent), also inside iframes.

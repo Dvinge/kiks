@@ -6,6 +6,10 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Added
 
+- A readable terminal report for `kiks scan`: the grade, the reasons, and per visit the tracking and unknown items by
+  name, with a link to the grading rules. Colour on a terminal only, off with `NO_COLOR`.
+- Exit codes for CI: `0` for A, B or C, `1` for D or F, `2` when the scan could not run, with a short reason.
+- `--json` now prints `{ result, grade }`.
 - `kiks scan <url>` visits a site three times in fresh browser profiles (no choice, after Reject, after Accept) and
   records cookies, browser storage and requests to other sites. `--json` prints the raw result; without it you get the
   grade and its reasons. If Chromium is missing, it says how to install it.

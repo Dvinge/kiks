@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { grade } from './grade.js';
+import { exitCode, report } from './report.js';
 
 export const USAGE = `kiks: see what your website stores before a visitor says yes
 
@@ -10,10 +11,13 @@ Usage:
   kiks --version                             Show the version
 
 Options:
-  --json          Print the raw scan result as JSON
+  --json          Print { result, grade } as JSON
   --card <file>   Write a shareable PNG card (coming soon)
   -h, --help      Show this help
   -v, --version   Show the version
+
+Exit codes: 0 for grade A, B or C; 1 for D or F; 2 when the scan could not run.
+Colour is used only on a terminal; set NO_COLOR to turn it off.
 
 https://github.com/Dvinge/kiks`;
 
@@ -88,19 +92,25 @@ export async function main(argv) {
       return 2;
     }
     const url = /^https?:\/\//i.test(args.url) ? args.url : `https://${args.url}`;
+    if (!URL.canParse(url)) {
+      console.error(`kiks: "${args.url}" is not a valid URL`);
+      return 2;
+    }
     try {
       const { scan } = await import('./scan.js'); // loads Playwright only when scanning
       const result = await scan(url);
+      const graded = grade(result);
       if (args.json) {
-        console.log(JSON.stringify(result, null, 2));
+        console.log(JSON.stringify({ result, grade: graded }, null, 2));
       } else {
-        const g = grade(result);
-        console.log([`${url}: grade ${g.grade}`, ...g.lines.map((l) => `  ${l}`)].join('\n'));
+        console.log(report(result, graded, { color: !!process.stdout.isTTY && !process.env.NO_COLOR }));
       }
-      return 0;
+      return exitCode(graded.grade);
     } catch (err) {
-      console.error(`kiks: ${err instanceof Error ? err.message : err}`);
-      return 1;
+      // Playwright errors carry a call log after the first line; the first line says what went wrong.
+      const msg = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      console.error(`kiks: could not scan ${url}: ${msg}`);
+      return 2;
     }
   }
   console.error(`kiks: unknown command "${args.command}"\n\n${USAGE}`);
