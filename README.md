@@ -18,7 +18,7 @@ along.
 
 - **Scan.** `npx kiks scan <url>` opens the site three times: before any choice, after "Reject" and after "Accept". It
   lists every cookie, every item in browser storage and every other site the page calls, then gives a grade and an
-  image you can share.
+  image you can share. [How the grade works](docs/grading.md).
 - **Describe.** One `cookies.json` in your repo says what each cookie is for, who sets it and how long it lives. The
   banner and your cookie page are built from that file, so they can't drift apart.
 - **Ask.** A small banner, as a web component and a React component, where rejecting is as easy as accepting and

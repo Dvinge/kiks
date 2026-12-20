@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest';
+import { grade } from '../src/grade.js';
+import { matchName, matchRequest } from '../src/trackers.js';
+
+/** @typedef {import('../src/types.js').Run} Run */
+/** @typedef {import('../src/types.js').ScanResult} ScanResult */
+
+/** @type {Run} */
+const empty = { cookies: [], storage: [], requests: [] };
+/** @type {Run} */
+const ga = {
+  cookies: [{ name: '_ga', domain: '.example.com' }, { name: '_ga_ABC123', domain: '.example.com' }],
+  storage: [],
+  requests: [{ url: 'https://region1.google-analytics.com/g/collect?v=2' }],
+};
+/** @type {Run} */
+const gaRequestOnly = { cookies: [], storage: [], requests: ga.requests };
+/** @type {Run} */
+const firstParty = {
+  cookies: [{ name: 'session', domain: 'example.com' }, { name: 'lang', domain: 'example.com' }],
+  storage: [{ key: 'theme', area: 'local' }],
+  requests: [],
+};
+
+/**
+ * @param {Partial<ScanResult['banner']>} banner
+ * @param {Partial<ScanResult['runs']>} runs
+ * @returns {ScanResult}
+ */
+const scan = (banner, runs) => ({
+  url: 'https://example.com',
+  scannedAt: '2026-12-20T10:00:00Z',
+  banner: { found: true, accept: true, reject: true, ...banner },
+  runs: { before: empty, reject: empty, accept: empty, ...runs },
+});
+const none = { found: false, accept: false, reject: false };
+
+describe('grade', () => {
+  it('A: banner, nothing before, nothing after Reject, tracking after Accept', () => {
+    const r = grade(scan({}, { accept: ga }));
+    expect(r.grade).toBe('A');
+    expect(r.lines).toEqual([
+      'banner found with Accept and Reject',
+      'before you click anything: no tracking cookies, storage or requests',
+      'after Reject: no tracking cookies, storage or requests',
+      'after Accept: sets 2 tracking cookies, sends requests to Google Analytics',
+    ]);
+  });
+
+  it('A, no banner needed: no banner and no tracking', () => {
+    const r = grade(scan(none, { reject: null, accept: null }));
+    expect(r.grade).toBe('A');
+    expect(r.lines[0]).toBe('no banner found, and none needed');
+  });
+
+  it('A: unknown first-party cookies only, listed but not graded', () => {
+    const r = grade(scan(none, { before: firstParty, reject: null, accept: null }));
+    expect(r.grade).toBe('A');
+    expect(r.lines).toContain('3 other items not on the known tracker list (listed, not graded)');
+    expect(r.items.before.map((i) => i.tracking)).toEqual([false, false, false]);
+  });
+
+  it('B: clean before, but Accept without Reject on the first layer', () => {
+    const r = grade(scan({ reject: false }, { reject: null, accept: ga }));
+    expect(r.grade).toBe('B');
+    expect(r.lines).toContain('banner found with Accept, but no Reject on the first layer');
+  });
+
+  it('C: tracking requests before a choice, but no tracking cookies', () => {
+    const r = grade(scan({}, { before: gaRequestOnly }));
+    expect(r.grade).toBe('C');
+    expect(r.lines[1]).toBe('before you click anything: sends requests to Google Analytics');
+  });
+
+  it('C: tracking requests only after Reject', () => {
+    expect(grade(scan({}, { reject: gaRequestOnly })).grade).toBe('C');
+  });
+
+  it('D: tracking cookies before a choice, Reject clears them', () => {
+    const r = grade(scan({}, { before: ga }));
+    expect(r.grade).toBe('D');
+    expect(r.lines[1]).toBe('before you click anything: sets 2 tracking cookies, sends requests to Google Analytics');
+  });
+
+  it('D: clean before, but tracking cookies after Reject', () => {
+    expect(grade(scan({}, { reject: ga })).grade).toBe('D');
+  });
+
+  it('F: tracking cookies before a choice and after Reject', () => {
+    const r = grade(scan({}, { before: ga, reject: ga }));
+    expect(r.grade).toBe('F');
+    expect(r.lines).toContain('after Reject: sets 2 tracking cookies, sends requests to Google Analytics');
+  });
+
+  it('F: tracking cookies and no banner at all', () => {
+    const r = grade(scan(none, { before: ga, reject: null, accept: null }));
+    expect(r.grade).toBe('F');
+    expect(r.lines[0]).toBe('no banner found');
+  });
+
+  it('Reject not found: the Reject visit is "not tested", never "works"', () => {
+    const r = grade(scan({ reject: false }, { before: ga, reject: null }));
+    expect(r.grade).toBe('D');
+    expect(r.items.reject).toBeNull();
+    expect(r.lines).toContain('after Reject: not tested, no Reject button was clicked');
+    expect(r.lines.filter((l) => l.startsWith('after Reject: no tracking'))).toEqual([]);
+  });
+
+  it('tracking storage counts like a tracking cookie', () => {
+    const r = grade(scan({}, { before: { ...empty, storage: [{ key: '_hjSessionUser_1', area: 'local' }] } }));
+    expect(r.grade).toBe('D');
+    expect(r.lines[1]).toBe('before you click anything: stores 1 tracking item in browser storage');
+  });
+
+  it('declared non-essential items count as tracking', () => {
+    const declared = [{ provider: 'example.com', category: /** @type {const} */ ('analytics'), name: /^lang$/ }];
+    expect(grade(scan({}, { before: firstParty }), declared).grade).toBe('D');
+  });
+});
+
+describe('trackers', () => {
+  it('matches names, with a domain where the name alone is too common', () => {
+    expect(matchName('_gid', '.example.com')?.provider).toBe('Google Analytics');
+    expect(matchName('IDE', '.doubleclick.net')?.provider).toBe('Google Ads');
+    expect(matchName('IDE', 'example.com')).toBeUndefined();
+    expect(matchName('_gallery', 'example.com')).toBeUndefined();
+  });
+
+  it('matches request hosts and paths, including subdomains', () => {
+    expect(matchRequest('https://www.facebook.com/tr?id=1')?.provider).toBe('Meta');
+    expect(matchRequest('https://www.facebook.com/plugins/like.php')).toBeUndefined();
+    expect(matchRequest('https://static.hotjar.com/c/hotjar.js')?.provider).toBe('Hotjar');
+    expect(matchRequest('https://nothotjar.com/')).toBeUndefined();
+    // Loading the tag manager alone is not tracking; what it then sends is.
+    expect(matchRequest('https://www.googletagmanager.com/gtag/js?id=G-1')).toBeUndefined();
+  });
+});

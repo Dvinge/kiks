@@ -1,0 +1,94 @@
+# How kiks grades a site
+
+`kiks scan` opens the page three times, each in a fresh browser with nothing stored:
+
+1. **Before**: load the page and click nothing.
+2. **Reject**: click the banner's Reject button (only if one is on the banner's first layer).
+3. **Accept**: click the banner's Accept button (only if one is there).
+
+After each visit kiks records every cookie, every localStorage and sessionStorage key, and every request to another
+site. Each of these is an **item**. The grade comes only from those facts, and you can check it by hand with your
+browser's developer tools.
+
+The rule kiks holds itself to: **a wrong low grade on a clean site is worse than a missed one.** When kiks is not sure
+an item tracks, it does not count it against you.
+
+## Which items count as tracking
+
+An item counts as **tracking** only when it is on kiks's list of well-known trackers ([src/trackers.js](../src/trackers.js)).
+Each entry names the provider and a category (analytics or advertising). Examples:
+
+| Item | Provider |
+| --- | --- |
+| cookies `_ga`, `_ga_*`, `_gid`, `_gat*` | Google Analytics |
+| requests to `google-analytics.com`, `analytics.google.com` | Google Analytics |
+| cookies `_gcl_*`; `IDE` and `test_cookie` on `doubleclick.net` | Google Ads |
+| requests to `doubleclick.net`, `googleadservices.com` | Google Ads |
+| cookies `_fbp`, `_fbc`; requests to `connect.facebook.net`, `facebook.com/tr` | Meta |
+| cookies and storage keys `_hj*`; requests to `hotjar.com`, `hotjar.io` | Hotjar |
+| cookies `_clck`, `_clsk`; requests to `clarity.ms` | Microsoft Clarity |
+| cookies `_uetsid`, `_uetvid`; requests to `bat.bing.com` | Microsoft Advertising |
+| requests to `px.ads.linkedin.com`, `linkedin.com/px` | LinkedIn |
+| cookie `_ttp`; requests to `analytics.tiktok.com` | TikTok |
+
+Hosts include their subdomains (`region1.google-analytics.com` matches `google-analytics.com`). Cookie names also match
+storage keys of the same name.
+
+Loading Google Tag Manager (`googletagmanager.com`) is not tracking by itself. If the tags it loads set `_ga` or call
+`google-analytics.com`, those items count.
+
+Every other item is **unknown**: kiks lists it in the report so you can see it, and it never lowers the grade.
+A site's own session or language cookie is unknown, not tracking.
+
+## The grades
+
+The first rule that matches, from F up, gives the grade. "Sets" means a tracking cookie or a tracking storage key.
+"Calls" means a request to a tracking host. "After Reject" only counts when the Reject visit was made.
+
+| Grade | Rule |
+| --- | --- |
+| **F** | Sets tracking before you click anything, and still sets it after Reject. Or sets tracking and there is no banner. |
+| **D** | Sets tracking before you click anything, or after Reject. |
+| **C** | Sets nothing, but calls a tracker before you click anything or after Reject. |
+| **B** | Nothing tracking before a choice, but the banner has Accept and no Reject on its first layer. |
+| **A** | Nothing tracking before a choice, and nothing after Reject. |
+
+**A, no banner needed**: no banner, and no tracking item on the page at all. A banner is only there to ask before
+tracking; a site that does not track has nothing to ask.
+
+What happens after Accept never lowers the grade. It is in the report so you can see what a "yes" turns on.
+
+### When Reject is not found
+
+If the banner has no Reject button on its first layer, kiks does not make the Reject visit. The report says
+"not tested" and never claims that rejecting works. Such a site can still get a D or F from the before visit.
+
+## Example report lines
+
+The lines state what was measured, nothing more.
+
+| Grade | Example lines |
+| --- | --- |
+| A | `banner found with Accept and Reject`<br>`before you click anything: no tracking cookies, storage or requests`<br>`after Reject: no tracking cookies, storage or requests`<br>`after Accept: sets 2 tracking cookies, sends requests to Google Analytics` |
+| A | `no banner found, and none needed` |
+| B | `banner found with Accept, but no Reject on the first layer`<br>`after Reject: not tested, no Reject button was clicked` |
+| C | `before you click anything: sends requests to Google Analytics` |
+| D | `before you click anything: sets 2 tracking cookies, sends requests to Google Analytics`<br>`after Reject: no tracking cookies, storage or requests` |
+| F | `no banner found`<br>`before you click anything: sets 2 tracking cookies, sends requests to Google Analytics` |
+
+Unknown items get one line, for example `3 other items not on the known tracker list (listed, not graded)`.
+
+## Details
+
+- Requests are counted once per host per visit, so a page that pings the same tracker 40 times shows one provider.
+- `IDE` and `test_cookie` only count on `doubleclick.net`; the names alone are too common.
+
+## Missing a tracker, or a false match?
+
+Open an issue with the cookie name or host and where it comes from. A wrong match is a bug; please report it.
+
+## Further reading
+
+kiks reports facts and is not legal advice. For what the rules say, read the
+[Danish Data Protection Agency on cookies](https://www.datatilsynet.dk/regler-og-vejledning/cookies-og-lignende-teknologier)
+and the [EDPB cookie banner taskforce report](https://www.edpb.europa.eu/our-work-tools/our-documents/other/report-work-undertaken-cookie-banner-taskforce_en).

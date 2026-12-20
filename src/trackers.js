@@ -1,0 +1,70 @@
+// The built-in list of well-known trackers. Only items that match an entry here (or that a site
+// declares as non-essential) count as tracking. Anything else is listed as unknown and never lowers
+// the grade, so an entry belongs here only when the name or host is used for nothing but tracking.
+
+/**
+ * A known tracker. An entry matches by cookie/storage name (`name`) or by request host (`host`).
+ * @typedef {object} Tracker
+ * @property {string} provider  Who runs it, e.g. "Google Analytics".
+ * @property {'analytics' | 'advertising'} category
+ * @property {RegExp} [name]    Cookie name or localStorage/sessionStorage key.
+ * @property {string} [domain]  With `name`: only cookies set on this domain (or a subdomain). Not used for storage.
+ * @property {string} [host]    Request host; subdomains match too.
+ * @property {string} [path]    With `host`: the request path must start with this.
+ */
+
+/** @type {Tracker[]} */
+export const TRACKERS = [
+  { provider: 'Google Analytics', category: 'analytics', name: /^_ga(_.+)?$/ },
+  { provider: 'Google Analytics', category: 'analytics', name: /^_gid$/ },
+  { provider: 'Google Analytics', category: 'analytics', name: /^_gat(_.+)?$/ },
+  { provider: 'Google Analytics', category: 'analytics', host: 'google-analytics.com' },
+  { provider: 'Google Analytics', category: 'analytics', host: 'analytics.google.com' },
+  { provider: 'Google Ads', category: 'advertising', name: /^_gcl_/ },
+  { provider: 'Google Ads', category: 'advertising', name: /^(IDE|test_cookie)$/, domain: 'doubleclick.net' },
+  { provider: 'Google Ads', category: 'advertising', host: 'doubleclick.net' },
+  { provider: 'Google Ads', category: 'advertising', host: 'googleadservices.com' },
+  { provider: 'Meta', category: 'advertising', name: /^_fb[pc]$/ },
+  { provider: 'Meta', category: 'advertising', host: 'connect.facebook.net' },
+  { provider: 'Meta', category: 'advertising', host: 'facebook.com', path: '/tr' },
+  { provider: 'Hotjar', category: 'analytics', name: /^_hj/ },
+  { provider: 'Hotjar', category: 'analytics', host: 'hotjar.com' },
+  { provider: 'Hotjar', category: 'analytics', host: 'hotjar.io' },
+  { provider: 'Microsoft Clarity', category: 'analytics', name: /^_cl(ck|sk)$/ },
+  { provider: 'Microsoft Clarity', category: 'analytics', host: 'clarity.ms' },
+  { provider: 'Microsoft Advertising', category: 'advertising', name: /^_uet(sid|vid)$/ },
+  { provider: 'Microsoft Advertising', category: 'advertising', host: 'bat.bing.com' },
+  { provider: 'LinkedIn', category: 'advertising', host: 'px.ads.linkedin.com' },
+  { provider: 'LinkedIn', category: 'advertising', host: 'linkedin.com', path: '/px' },
+  { provider: 'TikTok', category: 'advertising', name: /^_ttp$/ },
+  { provider: 'TikTok', category: 'advertising', host: 'analytics.tiktok.com' },
+];
+
+/** @param {string} host @param {string} suffix */
+const onDomain = (host, suffix) => host === suffix || host.endsWith(`.${suffix}`);
+
+/**
+ * The tracker a cookie or storage key belongs to, if any. Pass `domain` for cookies, leave it out for storage.
+ * @param {string} name
+ * @param {string | undefined} domain
+ * @param {Tracker[]} [trackers]
+ */
+export function matchName(name, domain, trackers = TRACKERS) {
+  return trackers.find(
+    (t) =>
+      t.name?.test(name) &&
+      (!t.domain || (domain !== undefined && onDomain(domain.replace(/^\./, ''), t.domain))),
+  );
+}
+
+/**
+ * The tracker a request goes to, if any.
+ * @param {string} url
+ * @param {Tracker[]} [trackers]
+ */
+export function matchRequest(url, trackers = TRACKERS) {
+  const { hostname, pathname } = new URL(url);
+  return trackers.find(
+    (t) => t.host && onDomain(hostname, t.host) && (!t.path || pathname.startsWith(t.path)),
+  );
+}

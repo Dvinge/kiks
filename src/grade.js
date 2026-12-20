@@ -1,0 +1,110 @@
+// Applies the rules in docs/grading.md to a scan result. Pure: no browser, no I/O.
+import { TRACKERS, matchName, matchRequest } from './trackers.js';
+
+/** @typedef {import('./types.js').ScanResult} ScanResult */
+/** @typedef {import('./types.js').Run} Run */
+/** @typedef {import('./trackers.js').Tracker} Tracker */
+
+/**
+ * One thing a visit left behind, classified. `provider` and `category` are set only for tracking items.
+ * Requests are listed once per host.
+ * @typedef {object} Item
+ * @property {'cookie' | 'storage' | 'request'} kind
+ * @property {string} name  Cookie name, storage key or request host.
+ * @property {boolean} tracking
+ * @property {string} [provider]
+ * @property {string} [category]
+ */
+
+/** @typedef {'A' | 'B' | 'C' | 'D' | 'F'} Grade */
+
+/**
+ * @param {Run} run
+ * @param {Tracker[]} trackers
+ * @returns {Item[]}
+ */
+function classify(run, trackers) {
+  /** @type {Map<string, Item>} */
+  const items = new Map();
+  /** @param {Item['kind']} kind @param {string} name @param {Tracker | undefined} t */
+  const add = (kind, name, t) => {
+    const item = t ? { kind, name, tracking: true, provider: t.provider, category: t.category } : { kind, name, tracking: false };
+    if (!items.get(`${kind}:${name}`)?.tracking) items.set(`${kind}:${name}`, item);
+  };
+  for (const c of run.cookies) add('cookie', c.name, matchName(c.name, c.domain, trackers));
+  for (const s of run.storage) add('storage', s.key, matchName(s.key, undefined, trackers));
+  for (const r of run.requests) add('request', new URL(r.url).hostname, matchRequest(r.url, trackers));
+  return [...items.values()];
+}
+
+/** @param {number} n @param {string} word */
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/**
+ * The facts about one visit, in words.
+ * @param {Item[]} items
+ */
+function describe(items) {
+  const t = items.filter((i) => i.tracking);
+  const cookies = t.filter((i) => i.kind === 'cookie').length;
+  const storage = t.filter((i) => i.kind === 'storage').length;
+  const providers = [...new Set(t.filter((i) => i.kind === 'request').map((i) => i.provider))];
+  const parts = [];
+  if (cookies) parts.push(`sets ${count(cookies, 'tracking cookie')}`);
+  if (storage) parts.push(`stores ${count(storage, 'tracking item')} in browser storage`);
+  if (providers.length) parts.push(`sends requests to ${providers.join(', ')}`);
+  return parts.length ? parts.join(', ') : 'no tracking cookies, storage or requests';
+}
+
+/** @param {Item[] | null} items */
+const sets = (items) => !!items?.some((i) => i.tracking && i.kind !== 'request');
+/** @param {Item[] | null} items */
+const calls = (items) => !!items?.some((i) => i.tracking && i.kind === 'request');
+
+/**
+ * Grade a scan. See docs/grading.md for the rules in plain words.
+ * @param {ScanResult} result
+ * @param {Tracker[]} [declared]  Extra entries that count as tracking, e.g. cookies a site declares as non-essential.
+ * @returns {{ grade: Grade, lines: string[], items: { before: Item[], reject: Item[] | null, accept: Item[] | null } }}
+ */
+export function grade(result, declared = []) {
+  const trackers = [...TRACKERS, ...declared];
+  const { banner, runs } = result;
+  const rejectTested = banner.found && banner.reject && runs.reject !== null;
+  const acceptTested = banner.found && banner.accept && runs.accept !== null;
+  const items = {
+    before: classify(runs.before, trackers),
+    reject: rejectTested && runs.reject ? classify(runs.reject, trackers) : null,
+    accept: acceptTested && runs.accept ? classify(runs.accept, trackers) : null,
+  };
+
+  /** @type {Grade} */
+  let g = 'A';
+  if (sets(items.before) && (sets(items.reject) || !banner.found)) g = 'F';
+  else if (sets(items.before) || sets(items.reject)) g = 'D';
+  else if (calls(items.before) || calls(items.reject)) g = 'C';
+  else if (banner.found && banner.accept && !banner.reject) g = 'B';
+
+  const clean = (/** @type {Item[] | null} */ i) => !sets(i) && !calls(i);
+  const lines = [];
+  if (!banner.found) {
+    lines.push(clean(items.before) ? 'no banner found, and none needed' : 'no banner found');
+  } else if (banner.accept && banner.reject) {
+    lines.push('banner found with Accept and Reject');
+  } else if (banner.accept) {
+    lines.push('banner found with Accept, but no Reject on the first layer');
+  } else {
+    lines.push(`banner found, but no ${banner.reject ? 'Accept' : 'Accept or Reject'} button on the first layer`);
+  }
+  lines.push(`before you click anything: ${describe(items.before)}`);
+  if (items.reject) lines.push(`after Reject: ${describe(items.reject)}`);
+  else if (banner.found) lines.push('after Reject: not tested, no Reject button was clicked');
+  if (items.accept) lines.push(`after Accept: ${describe(items.accept)}`);
+
+  const unknown = new Set(
+    [items.before, items.reject, items.accept].flatMap((run) => (run ?? []).filter((i) => !i.tracking).map((i) => `${i.kind}:${i.name}`)),
+  );
+  if (unknown.size) lines.push(`${count(unknown.size, 'other item')} not on the known tracker list (listed, not graded)`);
+
+  return { grade: g, lines, items };
+}
