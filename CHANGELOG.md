@@ -6,8 +6,11 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Added
 
+- `kiks scan <url>` visits a site three times in fresh browser profiles (no choice, after Reject, after Accept) and
+  records cookies, browser storage and requests to other sites. `--json` prints the raw result; without it you get the
+  grade and its reasons. If Chromium is missing, it says how to install it.
 - Grading rules in [docs/grading.md](docs/grading.md) and the `grade()` function that applies them, with a list of
   well-known trackers. Unknown cookies and requests are listed but never lower the grade.
-- `kiks --help` and `kiks --version`. `kiks scan` is listed but not built yet.
+- `kiks --help` and `kiks --version`.
 - Tests, lint and type checks run on every pull request (Node 20 and 22).
 - Contributing guide, issue templates and a pull request template.

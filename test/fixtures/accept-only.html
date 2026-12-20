@@ -1,0 +1,8 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>accept-only</title>
+<h1>Banner in an iframe, Accept only</h1>
+<iframe src="accept-only-frame.html" title="Cookies"></iframe>
+<script>
+  if (document.cookie.includes('consent=all')) document.cookie = '_ga=GA1.1.1.1; max-age=3600';
+</script>

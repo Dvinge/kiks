@@ -11,8 +11,20 @@ See what your website stores before a visitor says yes.
 
 kiks is a free, open-source cookie banner and a scanner that checks it. It is being built in the open.
 
-**Status: early, not usable yet.** `npx github:Dvinge/kiks --help` shows the planned commands. Watch the repo to follow
+**Status: early.** The scan works; the report, the card and the banner are still being built. Watch the repo to follow
 along.
+
+```sh
+npx playwright install chromium   # once: the browser kiks scans with
+npx github:Dvinge/kiks scan example.com
+npx github:Dvinge/kiks scan example.com --json   # the raw result: cookies, storage and requests per visit
+```
+
+The scan finds the banner's Accept and Reject buttons by their text (English and Danish) and by the button ids of
+common consent platforms (Cookiebot, OneTrust, CookieYes, Didomi, Usercentrics, cookieconsent), also inside iframes.
+Each visit uses a fresh browser profile, waits for the network to go quiet and two more seconds, and records what is
+left: cookies (with first or third party and expiry), localStorage and sessionStorage keys, and requests to other
+sites. After a click it reloads the page and records again.
 
 ## What it will do
 
@@ -38,6 +50,9 @@ npm run lint
 npm run typecheck
 npm test
 ```
+
+The scanner tests serve the pages in `test/fixtures/` from a local server and need Chromium
+(`npx playwright install chromium`). No test touches the internet.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 

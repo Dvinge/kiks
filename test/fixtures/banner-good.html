@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>banner-good</title>
+<h1>Nothing until Accept</h1>
+<div id="banner" hidden>
+  <p>Vi bruger cookies.</p>
+  <button id="yes">Accepter alle</button>
+  <button id="no">Afvis alle</button>
+</div>
+<script>
+  const consent = document.cookie.match(/consent=(\w+)/)?.[1];
+  if (!consent) document.getElementById('banner').hidden = false;
+  if (consent === 'all') document.cookie = '_ga=GA1.1.1.1; max-age=3600';
+  document.getElementById('yes').onclick = () => { document.cookie = 'consent=all; max-age=3600'; };
+  document.getElementById('no').onclick = () => { document.cookie = 'consent=necessary; max-age=3600'; };
+</script>

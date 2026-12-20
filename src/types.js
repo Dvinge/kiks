@@ -5,6 +5,8 @@
  * @typedef {object} Cookie
  * @property {string} name
  * @property {string} domain  As the browser reports it, e.g. ".example.com".
+ * @property {boolean} [thirdParty]  Set by the scanner: the cookie belongs to another site than the page.
+ * @property {string | null} [expires]  Set by the scanner: ISO 8601 expiry, null for a session cookie.
  */
 
 /**

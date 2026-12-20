@@ -1,15 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import { grade } from './grade.js';
 
 export const USAGE = `kiks: see what your website stores before a visitor says yes
 
 Usage:
-  kiks scan <url> [--json] [--card <file>]   Scan a site (coming soon)
+  kiks scan <url> [--json] [--card <file>]   Scan a site
   kiks --help                                Show this help
   kiks --version                             Show the version
 
 Options:
-  --json          Print the scan result as JSON (coming soon)
+  --json          Print the raw scan result as JSON
   --card <file>   Write a shareable PNG card (coming soon)
   -h, --help      Show this help
   -v, --version   Show the version
@@ -62,9 +63,9 @@ export function version() {
 /**
  * Run the CLI. Returns the process exit code.
  * @param {string[]} argv
- * @returns {number}
+ * @returns {Promise<number>}
  */
-export function main(argv) {
+export async function main(argv) {
   /** @type {CliArgs} */
   let args;
   try {
@@ -82,8 +83,25 @@ export function main(argv) {
     return 0;
   }
   if (args.command === 'scan') {
-    console.error('kiks: scan is coming soon. Watch https://github.com/Dvinge/kiks to follow along.');
-    return 1;
+    if (!args.url) {
+      console.error(`kiks: scan needs a URL\n\n${USAGE}`);
+      return 2;
+    }
+    const url = /^https?:\/\//i.test(args.url) ? args.url : `https://${args.url}`;
+    try {
+      const { scan } = await import('./scan.js'); // loads Playwright only when scanning
+      const result = await scan(url);
+      if (args.json) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        const g = grade(result);
+        console.log([`${url}: grade ${g.grade}`, ...g.lines.map((l) => `  ${l}`)].join('\n'));
+      }
+      return 0;
+    } catch (err) {
+      console.error(`kiks: ${err instanceof Error ? err.message : err}`);
+      return 1;
+    }
   }
   console.error(`kiks: unknown command "${args.command}"\n\n${USAGE}`);
   return 2;

@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sets-ga-before</title>
+<h1>Writes _ga on load, removes it on Reject</h1>
+<img src="{{THIRD}}/pixel.gif" alt="">
+<div id="banner" hidden>
+  <button id="yes">Accept all</button>
+  <button id="no">Reject all</button>
+</div>
+<script>
+  const consent = document.cookie.match(/consent=(\w+)/)?.[1];
+  if (!consent) document.getElementById('banner').hidden = false;
+  if (consent !== 'necessary') document.cookie = '_ga=GA1.1.1.1; max-age=3600';
+  document.getElementById('yes').onclick = () => { document.cookie = 'consent=all; max-age=3600'; };
+  document.getElementById('no').onclick = () => {
+    document.cookie = 'consent=necessary; max-age=3600';
+    document.cookie = '_ga=; max-age=0';
+  };
+</script>
