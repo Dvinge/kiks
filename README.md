@@ -11,7 +11,7 @@ See what your website stores before a visitor says yes.
 
 kiks is a free, open-source cookie banner and a scanner that checks it. It is being built in the open.
 
-**Status: early.** The scan and its report work; the card and the banner are still being built. Watch the repo to
+**Status: early.** The scan, its report and the share card work; the banner is still being built. Watch the repo to
 follow along.
 
 ## Usage
@@ -52,6 +52,24 @@ you can check them, but never lower the grade.
 - Exit code: `0` for grade A, B or C, `1` for D or F (so a CI step fails), `2` when the scan could not run (bad URL,
   site not reachable, timeout), with the reason on stderr.
 - Colour only when the output is a terminal. Set `NO_COLOR=1` to turn it off.
+
+### Share card
+
+`--card card.png` writes a 1200x630 picture of the scan, ready for a post or a Slack thread; `--card card.html` writes
+the same card as one self-contained HTML file. It shows what the first visit measured before any click: the cookies,
+the other sites called and the browser storage, with their names. A and B sit on a blue plate, C, D and F on a dark
+plate with an amber letter.
+
+```sh
+npx github:Dvinge/kiks scan guldgris.dk --card card.png
+```
+
+![kiks card for guldgris.dk: grade A, no banner found, and none needed](docs/img/card-guldgris.png)
+
+![kiks card for the sets-ga-before test page: grade D, sets 1 tracking cookie before you click anything](docs/img/card-sets-ga-before.png)
+
+The card is set in [Chivo Mono](https://github.com/Omnibus-Type/Chivo) (SIL Open Font License 1.1, see
+[assets/fonts/OFL.txt](assets/fonts/OFL.txt)), embedded so the card needs no network.
 
 ## How the scan works
 

@@ -12,7 +12,7 @@ Usage:
 
 Options:
   --json          Print { result, grade } as JSON
-  --card <file>   Write a shareable PNG card (coming soon)
+  --card <file>   Write a 1200x630 share card: PNG, or HTML when <file> ends in .html
   -h, --help      Show this help
   -v, --version   Show the version
 
@@ -104,6 +104,12 @@ export async function main(argv) {
         console.log(JSON.stringify({ result, grade: graded }, null, 2));
       } else {
         console.log(report(result, graded, { color: !!process.stdout.isTTY && !process.env.NO_COLOR }));
+      }
+      if (args.card) {
+        const { writeCard } = await import('./card.js');
+        await writeCard(args.card, result, graded);
+        // stderr under --json so stdout stays valid JSON
+        (args.json ? console.error : console.log)(`\nCard: ${args.card}`);
       }
       return exitCode(graded.grade);
     } catch (err) {

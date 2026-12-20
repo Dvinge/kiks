@@ -6,6 +6,8 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Added
 
+- `kiks scan <url> --card card.png` writes a 1200x630 share card of the scan (`--card card.html` for a
+  self-contained HTML version): the site, the grade, one sentence and what was stored or called before any click.
 - A readable terminal report for `kiks scan`: the grade, the reasons, and per visit the tracking and unknown items by
   name, with a link to the grading rules. Colour on a terminal only, off with `NO_COLOR`.
 - Exit codes for CI: `0` for A, B or C, `1` for D or F, `2` when the scan could not run, with a short reason.
