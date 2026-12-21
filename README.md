@@ -77,7 +77,9 @@ The scan finds the banner's Accept and Reject buttons by their text (English and
 common consent platforms (Cookiebot, OneTrust, CookieYes, Didomi, Usercentrics, cookieconsent), also inside iframes.
 Each visit uses a fresh browser profile, waits for the network to go quiet and two more seconds, and records what is
 left: cookies (with first or third party and expiry), localStorage and sessionStorage keys, and requests to other
-sites. After a click it reloads the page and records again.
+sites. After a click it reloads the page and records again. Banners often appear late, so kiks keeps looking for one
+for 4 more seconds, and for up to 10 seconds when a consent platform's script loaded. If a consent platform loaded but
+kiks finds no buttons, the report says so instead of "no banner".
 
 ## What it will do
 

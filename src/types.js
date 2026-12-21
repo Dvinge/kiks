@@ -36,6 +36,7 @@
  * @property {boolean} found
  * @property {boolean} accept
  * @property {boolean} reject
+ * @property {string | null} [platform]  The consent platform whose script loaded (e.g. "Cookiebot"), null if none seen.
  */
 
 /**

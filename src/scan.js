@@ -1,6 +1,7 @@
 // Visits a site in three fresh browser profiles (no choice, Reject, Accept) and records what each visit left behind.
 import { chromium } from 'playwright';
 import { findBanner } from './banner.js';
+import { matchPlatform } from './trackers.js';
 
 /** @typedef {import('./types.js').ScanResult} ScanResult */
 /** @typedef {import('./types.js').Run} Run */
@@ -27,7 +28,12 @@ export const sameSite = (domain, pageHost) => site(domain.replace(/^\./, '').toL
  * @typedef {object} ScanOptions
  * @property {number} [timeoutMs]  Per page load and per click. Default 30 s.
  * @property {number} [settleMs]   Extra wait after the network is idle, for late scripts. Default 2 s.
+ * @property {number} [bannerMs]   How long to keep looking for a banner after that. Default 4 s; at least 10 s when a
+ *                                 consent platform loaded or the visit must click a button the first visit found.
  */
+
+/** Consent platforms often draw their dialog seconds after the page went quiet. */
+const PLATFORM_BANNER_MS = 10_000;
 
 /**
  * Scan one URL.
@@ -35,11 +41,11 @@ export const sameSite = (domain, pageHost) => site(domain.replace(/^\./, '').toL
  * @param {ScanOptions} [options]
  * @returns {Promise<ScanResult>}
  */
-export async function scan(url, { timeoutMs = 30_000, settleMs = 2_000 } = {}) {
+export async function scan(url, { timeoutMs = 30_000, settleMs = 2_000, bannerMs = 4_000 } = {}) {
   const scannedAt = new Date().toISOString();
   const browser = await launch();
   try {
-    const opts = { timeoutMs, settleMs };
+    const opts = { timeoutMs, settleMs, bannerMs };
     const before = await visit(browser, url, null, opts);
     const [reject, accept] = await Promise.all([
       before.banner.reject ? visit(browser, url, 'reject', opts) : null,
@@ -78,7 +84,7 @@ async function launch() {
  * @param {Required<ScanOptions>} opts
  * @returns {Promise<{ banner: ScanResult['banner'], run: Run | null }>}
  */
-async function visit(browser, url, click, { timeoutMs, settleMs }) {
+async function visit(browser, url, click, { timeoutMs, settleMs, bannerMs }) {
   // A plain Chrome user agent: some sites hide their banner from "HeadlessChrome".
   const userAgent = `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${browser.version()} Safari/537.36`;
   const context = await browser.newContext({ userAgent });
@@ -90,8 +96,9 @@ async function visit(browser, url, click, { timeoutMs, settleMs }) {
     page.setDefaultTimeout(timeoutMs);
     await settle(page, () => page.goto(url, { waitUntil: 'load' }), timeoutMs, settleMs);
 
-    const buttons = await findBanner(page);
-    const banner = { found: !!(buttons.accept || buttons.reject), accept: !!buttons.accept, reject: !!buttons.reject };
+    const platform = matchPlatform(requests);
+    const buttons = await waitForBanner(page, click || platform ? Math.max(bannerMs, PLATFORM_BANNER_MS) : bannerMs);
+    const banner = { found: !!(buttons.accept || buttons.reject), accept: !!buttons.accept, reject: !!buttons.reject, platform };
     if (click) {
       const button = buttons[click];
       if (!button || !(await button.click().then(() => true, () => false))) return { banner, run: null };
@@ -101,6 +108,21 @@ async function visit(browser, url, click, { timeoutMs, settleMs }) {
     return { banner, run: await record(page, requests) };
   } finally {
     await context.close();
+  }
+}
+
+/**
+ * Look for the banner until a button shows up or `ms` have passed. Stops at the first button: a banner's buttons
+ * appear together.
+ * @param {Page} page
+ * @param {number} ms
+ */
+async function waitForBanner(page, ms) {
+  const deadline = Date.now() + ms;
+  for (;;) {
+    const buttons = await findBanner(page);
+    if (buttons.accept || buttons.reject || Date.now() >= deadline) return buttons;
+    await page.waitForTimeout(250);
   }
 }
 

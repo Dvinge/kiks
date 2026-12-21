@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>banner-late</title>
+<h1>The banner shows up 3 seconds after load</h1>
+<script>
+  if (!document.cookie.includes('consent=')) {
+    setTimeout(() => {
+      const banner = document.createElement('div');
+      banner.innerHTML = '<p>We use cookies.</p><button id="yes">Accept all</button><button id="no">Reject all</button>';
+      document.body.append(banner);
+      document.getElementById('yes').onclick = () => { document.cookie = 'consent=all; max-age=3600'; };
+      document.getElementById('no').onclick = () => { document.cookie = 'consent=necessary; max-age=3600'; };
+    }, 3000);
+  }
+</script>

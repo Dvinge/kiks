@@ -80,14 +80,18 @@ export function grade(result, declared = []) {
 
   /** @type {Grade} */
   let g = 'A';
-  if (sets(items.before) && (sets(items.reject) || !banner.found)) g = 'F';
+  // A consent tool that loaded is a banner kiks could not read, not a missing one: no F for "no banner".
+  const noBanner = !banner.found && !banner.platform;
+  if (sets(items.before) && (sets(items.reject) || noBanner)) g = 'F';
   else if (sets(items.before) || sets(items.reject)) g = 'D';
   else if (calls(items.before) || calls(items.reject)) g = 'C';
   else if (banner.found && banner.accept && !banner.reject) g = 'B';
 
   const clean = (/** @type {Item[] | null} */ i) => !sets(i) && !calls(i);
   const lines = [];
-  if (!banner.found) {
+  if (!banner.found && banner.platform) {
+    lines.push(`a consent tool loaded (${banner.platform}), but kiks could not find its buttons`);
+  } else if (!banner.found) {
     lines.push(clean(items.before) ? 'no banner found, and none needed' : 'no banner found');
   } else if (banner.accept && banner.reject) {
     lines.push('banner found with Accept and Reject');
@@ -98,7 +102,7 @@ export function grade(result, declared = []) {
   }
   lines.push(`before you click anything: ${describe(items.before)}`);
   if (items.reject) lines.push(`after Reject: ${describe(items.reject)}`);
-  else if (banner.found) lines.push('after Reject: not tested, no Reject button was clicked');
+  else if (banner.found || banner.platform) lines.push('after Reject: not tested, no Reject button was clicked');
   if (items.accept) lines.push(`after Accept: ${describe(items.accept)}`);
 
   const unknown = new Set(

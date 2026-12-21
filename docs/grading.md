@@ -58,6 +58,15 @@ tracking; a site that does not track has nothing to ask.
 
 What happens after Accept never lowers the grade. It is in the report so you can see what a "yes" turns on.
 
+### When a consent tool loaded but no buttons were found
+
+kiks knows the script hosts of common consent platforms (Cookiebot, OneTrust, CookieYes, Didomi, Usercentrics,
+Cookie Information; see `CONSENT_PLATFORMS` in [src/trackers.js](../src/trackers.js)). If one of them loaded, kiks
+waits longer for the banner and records the platform in the result (`banner.platform`). If it still finds no Accept
+or Reject button, the first line says `a consent tool loaded (Cookiebot), but kiks could not find its buttons`. It
+never says "none needed" then, and the "no banner" part of the F rule does not apply: a banner kiks could not read is
+not a missing banner.
+
 ### When Reject is not found
 
 If the banner has no Reject button on its first layer, kiks does not make the Reject visit. The report says
@@ -71,6 +80,7 @@ The lines state what was measured, nothing more.
 | --- | --- |
 | A | `banner found with Accept and Reject`<br>`before you click anything: no tracking cookies, storage or requests`<br>`after Reject: no tracking cookies, storage or requests`<br>`after Accept: sets 2 tracking cookies, sends requests to Google Analytics` |
 | A | `no banner found, and none needed` |
+| A | `a consent tool loaded (Cookiebot), but kiks could not find its buttons`<br>`before you click anything: no tracking cookies, storage or requests` |
 | B | `banner found with Accept, but no Reject on the first layer`<br>`after Reject: not tested, no Reject button was clicked` |
 | C | `before you click anything: sends requests to Google Analytics` |
 | D | `before you click anything: sets 2 tracking cookies, sends requests to Google Analytics`<br>`after Reject: no tracking cookies, storage or requests` |

@@ -37,7 +37,7 @@ const cookies = (run) => run?.cookies.map((c) => c.name).sort();
 describe('scan fixtures', { timeout: 60_000 }, () => {
   it.concurrent('clean: no banner, nothing stored', async () => {
     const r = await scanFixture('clean.html');
-    expect(r.banner).toEqual({ found: false, accept: false, reject: false });
+    expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: null });
     expect(r.runs).toEqual({ before: { cookies: [], storage: [], requests: [] }, reject: null, accept: null });
     expect(grade(r).grade).toBe('A');
   });
@@ -55,7 +55,7 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
 
   it.concurrent('banner-good: Danish buttons, nothing until Accept', async () => {
     const r = await scanFixture('banner-good.html');
-    expect(r.banner).toEqual({ found: true, accept: true, reject: true });
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
     expect(cookies(r.runs.before)).toEqual([]);
     expect(cookies(r.runs.reject)).toEqual(['consent']);
     expect(cookies(r.runs.accept)).toEqual(['_ga', 'consent']);
@@ -75,7 +75,7 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
 
   it.concurrent('reject-broken: platform button ids, _ga stays after Reject', async () => {
     const r = await scanFixture('reject-broken.html');
-    expect(r.banner).toEqual({ found: true, accept: true, reject: true });
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
     expect(cookies(r.runs.before)).toEqual(['_ga']);
     expect(cookies(r.runs.reject)).toEqual(['_ga']);
     expect(grade(r).grade).toBe('F');
@@ -83,11 +83,25 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
 
   it.concurrent('accept-only: banner in an iframe, no Reject, so reject is not tested', async () => {
     const r = await scanFixture('accept-only.html');
-    expect(r.banner).toEqual({ found: true, accept: true, reject: false });
+    expect(r.banner).toEqual({ found: true, accept: true, reject: false, platform: null });
     expect(cookies(r.runs.before)).toEqual([]);
     expect(r.runs.reject).toBeNull();
     expect(cookies(r.runs.accept)).toEqual(['_ga', 'consent']);
     expect(grade(r).grade).toBe('B');
+  });
+
+  it.concurrent('banner-late: a banner that appears 3 s after load is still found and clicked', async () => {
+    const r = await scanFixture('banner-late.html');
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(cookies(r.runs.reject)).toEqual(['consent']);
+    expect(cookies(r.runs.accept)).toEqual(['consent']);
+    expect(grade(r).grade).toBe('A');
+  });
+
+  it.concurrent('platform-no-buttons: a consent tool loaded, so never "none needed"', async () => {
+    const r = await scanFixture('platform-no-buttons.html');
+    expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: 'Cookiebot' });
+    expect(grade(r).lines[0]).toBe('a consent tool loaded (Cookiebot), but kiks could not find its buttons');
   });
 });
 

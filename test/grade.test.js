@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { grade } from '../src/grade.js';
-import { matchName, matchRequest } from '../src/trackers.js';
+import { matchName, matchPlatform, matchRequest } from '../src/trackers.js';
 
 /** @typedef {import('../src/types.js').Run} Run */
 /** @typedef {import('../src/types.js').ScanResult} ScanResult */
@@ -98,6 +98,17 @@ describe('grade', () => {
     expect(r.lines[0]).toBe('no banner found');
   });
 
+  it('consent tool loaded but no buttons found: never "none needed", and no F for a missing banner', () => {
+    const cookiebot = { ...none, platform: 'Cookiebot' };
+    const clean = grade(scan(cookiebot, { reject: null, accept: null }));
+    expect(clean.grade).toBe('A');
+    expect(clean.lines[0]).toBe('a consent tool loaded (Cookiebot), but kiks could not find its buttons');
+    expect(clean.lines).toContain('after Reject: not tested, no Reject button was clicked');
+    const tracking = grade(scan(cookiebot, { before: ga, reject: null, accept: null }));
+    expect(tracking.grade).toBe('D');
+    for (const r of [clean, tracking]) expect(r.lines.join('\n')).not.toMatch(/none needed|no banner found/);
+  });
+
   it('Reject not found: the Reject visit is "not tested", never "works"', () => {
     const r = grade(scan({ reject: false }, { before: ga, reject: null }));
     expect(r.grade).toBe('D');
@@ -133,5 +144,11 @@ describe('trackers', () => {
     expect(matchRequest('https://nothotjar.com/')).toBeUndefined();
     // Loading the tag manager alone is not tracking; what it then sends is.
     expect(matchRequest('https://www.googletagmanager.com/gtag/js?id=G-1')).toBeUndefined();
+  });
+
+  it('names the consent platform a page loaded', () => {
+    expect(matchPlatform(['https://example.com/', 'https://consent.cookiebot.com/uc.js?cbid=1'])).toBe('Cookiebot');
+    expect(matchPlatform(['https://cdn.cookielaw.org/scripttemplates/otSDKStub.js'])).toBe('OneTrust');
+    expect(matchPlatform(['data:text/html,x', 'https://notcookiebot.com/'])).toBeNull();
   });
 });

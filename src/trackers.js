@@ -40,6 +40,23 @@ export const TRACKERS = [
   { provider: 'TikTok', category: 'advertising', host: 'analytics.tiktok.com' },
 ];
 
+/**
+ * Hosts of consent platforms (cookie banner services). Not trackers: when one loads, a banner should be on the page.
+ * @type {{ provider: string, host: string }[]}
+ */
+export const CONSENT_PLATFORMS = [
+  { provider: 'Cookiebot', host: 'cookiebot.com' },
+  { provider: 'Cookiebot', host: 'cookiebot.eu' },
+  { provider: 'OneTrust', host: 'cookielaw.org' },
+  { provider: 'OneTrust', host: 'onetrust.com' },
+  { provider: 'CookieYes', host: 'cookieyes.com' },
+  { provider: 'Didomi', host: 'privacy-center.org' },
+  { provider: 'Didomi', host: 'didomi.io' },
+  { provider: 'Usercentrics', host: 'usercentrics.eu' },
+  { provider: 'Usercentrics', host: 'usercentrics.com' },
+  { provider: 'Cookie Information', host: 'cookieinformation.com' },
+];
+
 /** @param {string} host @param {string} suffix */
 const onDomain = (host, suffix) => host === suffix || host.endsWith(`.${suffix}`);
 
@@ -67,4 +84,18 @@ export function matchRequest(url, trackers = TRACKERS) {
   return trackers.find(
     (t) => t.host && onDomain(hostname, t.host) && (!t.path || pathname.startsWith(t.path)),
   );
+}
+
+/**
+ * The consent platform the first matching request went to, or null.
+ * @param {Iterable<string>} urls
+ * @returns {string | null}
+ */
+export function matchPlatform(urls) {
+  for (const url of urls) {
+    if (!/^https?:/.test(url)) continue;
+    const p = CONSENT_PLATFORMS.find((c) => onDomain(new URL(url).hostname, c.host));
+    if (p) return p.provider;
+  }
+  return null;
 }
