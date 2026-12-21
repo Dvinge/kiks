@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Dvinge/kiks/main/schema/cookies.schema.json",
+  "version": 1,
+  "items": [
+    {
+      "name": "kiks_consent",
+      "kind": "cookie",
+      "category": "essential",
+      "provider": "This site",
+      "lifetime": "1 year",
+      "purpose": {
+        "en": "Remembers your cookie choice so we don't ask again.",
+        "da": "Husker dit cookievalg, så vi ikke spørger igen."
+      }
+    },
+    {
+      "name": "theme",
+      "kind": "localStorage",
+      "category": "preferences",
+      "provider": "This site",
+      "lifetime": "until cleared",
+      "purpose": {
+        "en": "Remembers whether you chose the light or dark theme.",
+        "da": "Husker, om du valgte lyst eller mørkt tema."
+      }
+    },
+    {
+      "name": "_ga",
+      "kind": "cookie",
+      "category": "analytics",
+      "provider": "Google Analytics",
+      "lifetime": "2 years",
+      "purpose": {
+        "en": "Tells visits apart so we can count visitors.",
+        "da": "Skelner mellem besøg, så vi kan tælle besøgende."
+      }
+    },
+    {
+      "name": "_ga_*",
+      "kind": "cookie",
+      "category": "analytics",
+      "provider": "Google Analytics",
+      "lifetime": "2 years",
+      "purpose": {
+        "en": "Keeps track of the current visit for our visitor statistics.",
+        "da": "Holder styr på det aktuelle besøg til vores besøgsstatistik."
+      }
+    }
+  ]
+}

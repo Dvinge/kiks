@@ -90,6 +90,7 @@ kiks finds no buttons, the report says so instead of "no banner".
   image you can share. [How the grade works](docs/grading.md).
 - **Describe.** One `cookies.json` in your repo says what each cookie is for, who sets it and how long it lives. The
   banner and your cookie page are built from that file, so they can't drift apart.
+  [The cookies.json format](docs/cookies-json.md); check yours with `npx github:Dvinge/kiks validate`.
 - **Ask.** A small banner, as a web component and a React component, where rejecting is as easy as accepting and
   nothing flashes on load.
 - **Keep it true.** A GitHub Action runs the scan every month. When something new turns up, it opens a pull request

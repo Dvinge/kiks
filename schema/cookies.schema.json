@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Dvinge/kiks/main/schema/cookies.schema.json",
+  "title": "kiks cookies.json",
+  "description": "Every cookie and browser storage item a site sets, what it is for, who sets it and how long it lives. See https://github.com/Dvinge/kiks/blob/main/docs/cookies-json.md",
+  "type": "object",
+  "required": ["version", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": {
+      "description": "Consent version. Raise it when you add a cookie that needs consent, and the banner asks visitors again.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "required": ["name", "kind", "category", "provider", "lifetime", "purpose"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "The exact name, or a prefix ending in * (e.g. \"_ga_*\").",
+          "type": "string",
+          "pattern": "^[^*]+\\*?$"
+        },
+        "kind": {
+          "description": "Where the item lives.",
+          "enum": ["cookie", "localStorage", "sessionStorage"]
+        },
+        "category": {
+          "description": "essential items need no consent; every other category does.",
+          "enum": ["essential", "preferences", "analytics", "replay", "marketing"]
+        },
+        "provider": {
+          "description": "Who sets it, e.g. \"Google Analytics\" or your own site's name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "lifetime": {
+          "description": "How long it lives, in words, e.g. \"1 year\", \"session\", \"until cleared\".",
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "description": "What it is for, one text per language code. English is required.",
+          "type": "object",
+          "required": ["en"],
+          "propertyNames": { "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

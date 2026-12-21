@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import { validate } from './declaration.js';
 import { grade } from './grade.js';
 import { exitCode, report } from './report.js';
 
@@ -7,6 +8,7 @@ export const USAGE = `kiks: see what your website stores before a visitor says y
 
 Usage:
   kiks scan <url> [--json] [--card <file>]   Scan a site
+  kiks validate [file]                       Check a cookies.json (default: ./cookies.json)
   kiks --help                                Show this help
   kiks --version                             Show the version
 
@@ -17,6 +19,7 @@ Options:
   -v, --version   Show the version
 
 Exit codes: 0 for grade A, B or C; 1 for D or F; 2 when the scan could not run.
+validate exits 0 when the file is valid, 1 when it has problems, 2 when it cannot be read.
 Colour is used only on a terminal; set NO_COLOR to turn it off.
 
 https://github.com/Dvinge/kiks`;
@@ -24,7 +27,7 @@ https://github.com/Dvinge/kiks`;
 /**
  * @typedef {object} CliArgs
  * @property {string | undefined} command  First positional argument, e.g. "scan".
- * @property {string | undefined} url      Second positional argument (the site to scan).
+ * @property {string | undefined} url      Second positional argument: the site to scan, or the file to validate.
  * @property {boolean} json
  * @property {string | undefined} card
  * @property {boolean} help
@@ -62,6 +65,29 @@ export function parseCli(argv) {
 export function version() {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   return pkg.version;
+}
+
+/**
+ * `kiks validate [file]`: print "<file>: N items, ok" or one line per problem.
+ * @param {string} file
+ * @returns {number} 0 valid, 1 problems, 2 unreadable
+ */
+function validateFile(file) {
+  let obj;
+  try {
+    obj = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (err) {
+    console.error(`kiks: could not read ${file}: ${err instanceof Error ? err.message : err}`);
+    return 2;
+  }
+  const problems = validate(obj);
+  if (problems.length === 0) {
+    const n = obj.items.length;
+    console.log(`${file}: ${n} ${n === 1 ? 'item' : 'items'}, ok`);
+    return 0;
+  }
+  for (const p of problems) console.log(`${file}: ${p}`);
+  return 1;
 }
 
 /**
@@ -119,6 +145,7 @@ export async function main(argv) {
       return 2;
     }
   }
+  if (args.command === 'validate') return validateFile(args.url ?? 'cookies.json');
   console.error(`kiks: unknown command "${args.command}"\n\n${USAGE}`);
   return 2;
 }

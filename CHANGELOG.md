@@ -4,6 +4,12 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ## Unreleased
 
+### Added
+
+- `cookies.json` format for declaring every cookie and storage item a site sets, with a JSON Schema
+  (`schema/cookies.schema.json`) so editors complete it, an example and [docs](docs/cookies-json.md).
+- `kiks validate [cookies.json]` checks the file and prints one line per problem (exit `1`), or `N items, ok`.
+
 ## 0.1.0 - 2026-12-21
 
 The first release: a scanner that shows what a website stores and sends before and after a visitor clicks its cookie
