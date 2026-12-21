@@ -63,6 +63,15 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     expect(grade(r).grade).toBe('A');
   });
 
+  it.concurrent('banner-accents: "Acceptér" and "Afvis" are found, all three visits run', async () => {
+    const r = await scanFixture('banner-accents.html');
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(cookies(r.runs.before)).toEqual([]);
+    expect(cookies(r.runs.reject)).toEqual(['consent']);
+    expect(cookies(r.runs.accept)).toEqual(['_ga', 'consent']);
+    expect(grade(r).grade).toBe('A');
+  });
+
   it.concurrent('sets-ga-before: _ga on load and a third-party request, gone after Reject', async () => {
     const r = await scanFixture('sets-ga-before.html');
     expect(cookies(r.runs.before)).toEqual(['_ga']);

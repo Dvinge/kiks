@@ -6,6 +6,8 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Fixed
 
+- Banner buttons with accents are found: "Acceptér" counts as Accept. "Ja tak" and "Nej tak" now count as Accept and
+  Reject too.
 - The scan no longer misses a banner that appears a few seconds after the page loads: it keeps looking for 4 seconds,
   and up to 10 seconds when a consent platform's script loaded, so repeated scans of a site agree.
 - When a consent platform (Cookiebot, OneTrust, CookieYes, Didomi, Usercentrics, Cookie Information) loaded but no

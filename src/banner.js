@@ -5,8 +5,11 @@
 /** @typedef {import('playwright').Locator} Locator */
 
 // Button or link text (accessible name, whole text), English and Danish.
-const ACCEPT_TEXT = /^(accept|allow|accepter|tillad|godkend)( all| alle)?( cookies)?$|^(ok|okay|i agree|jeg accepterer)$/i;
-const REJECT_TEXT = /^(reject|decline|deny|refuse|afvis)( all| alle)?( cookies)?$|^(kun nødvendige|only necessary|necessary only)( cookies)?$/i;
+// "Acceptér" is written with a precomposed é or with e + a combining accent (U+0301); both match.
+export const ACCEPT_TEXT =
+  /^(accept|allow|accept(e|é|e\u0301)r|tillad|godkend)( all| alle)?( cookies)?$|^(ok|okay|i agree|jeg accept(e|é|e\u0301)rer|ja tak)$/i;
+export const REJECT_TEXT =
+  /^(reject|decline|deny|refuse|afvis)( all| alle)?( cookies)?$|^(kun nødvendige|only necessary|necessary only)( cookies)?$|^nej tak$/i;
 
 // Buttons of common consent platforms, for when the text is something else ("Ja tak", "Nej tak").
 const ACCEPT_CSS = [
