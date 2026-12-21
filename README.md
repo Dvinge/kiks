@@ -11,8 +11,8 @@ See what your website stores before a visitor says yes.
 
 kiks is a free, open-source cookie banner and a scanner that checks it. It is being built in the open.
 
-**Status: early.** The scan, its report and the share card work; the banner is still being built. Watch the repo to
-follow along.
+**Status: v0.1.** kiks scans a site and grades it, with a terminal report, `--json` and a share card. The banner
+itself is still to come. See the [changelog](CHANGELOG.md) for what is in the release and its known limits.
 
 ## Usage
 
@@ -20,6 +20,8 @@ follow along.
 npx playwright install chromium   # once: the browser kiks scans with
 npx github:Dvinge/kiks scan example.com
 ```
+
+To pin a release, add the tag: `npx github:Dvinge/kiks#v0.1.0 scan example.com`.
 
 A real run against one of the test pages in this repo, which sets a Google Analytics cookie before anyone clicks:
 
