@@ -9,6 +9,14 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 - `cookies.json` format for declaring every cookie and storage item a site sets, with a JSON Schema
   (`schema/cookies.schema.json`) so editors complete it, an example and [docs](docs/cookies-json.md).
 - `kiks validate [cookies.json]` checks the file and prints one line per problem (exit `1`), or `N items, ok`.
+- `kiks scan --json` says who set each cookie and storage key (`setBy`: the script URLs or the response with
+  `Set-Cookie`) and what its value looks like (`valueShape`: length and kind, never the value). Cookies also have
+  `httpOnly`, `secure` and `sameSite`. See [docs/scan-json.md](docs/scan-json.md).
+
+### Changed
+
+- Request URLs in `--json` no longer include the query string, which can carry visitor ids. A host called twice with
+  only a different query is listed once.
 
 ## 0.1.0 - 2026-12-21
 

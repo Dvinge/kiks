@@ -1,12 +1,32 @@
 // Shapes shared by the scanner, the grader and the report. Types only, no runtime code.
 
 /**
+ * Who set an item. `script`: the script URLs on the call stack, nearest first, at most 3 (empty when the code has no
+ * URL). `http`: the URL of the response with the `Set-Cookie` header. URLs have no query string or fragment.
+ * @typedef {object} SetBy
+ * @property {'script' | 'http'} via
+ * @property {string[]} urls
+ */
+
+/**
+ * What a value looks like. The value itself is never recorded.
+ * @typedef {object} ValueShape
+ * @property {number} length  In characters.
+ * @property {'digits' | 'uuid' | 'json-like' | 'other'} kind
+ */
+
+/**
  * A cookie as the browser stored it.
  * @typedef {object} Cookie
  * @property {string} name
  * @property {string} domain  As the browser reports it, e.g. ".example.com".
  * @property {boolean} [thirdParty]  Set by the scanner: the cookie belongs to another site than the page.
  * @property {string | null} [expires]  Set by the scanner: ISO 8601 expiry, null for a session cookie.
+ * @property {boolean} [httpOnly]
+ * @property {boolean} [secure]
+ * @property {'Strict' | 'Lax' | 'None'} [sameSite]
+ * @property {SetBy | null} [setBy]  Set by the scanner: null when the write was not seen.
+ * @property {ValueShape} [valueShape]
  */
 
 /**
@@ -14,12 +34,14 @@
  * @typedef {object} StorageItem
  * @property {string} key
  * @property {'local' | 'session'} area
+ * @property {SetBy | null} [setBy]  Set by the scanner: null when the write was not seen.
+ * @property {ValueShape} [valueShape]
  */
 
 /**
  * A request the page made to another site (first-party requests are left out by the scanner).
  * @typedef {object} Request
- * @property {string} url
+ * @property {string} url  Without query string and fragment.
  */
 
 /**

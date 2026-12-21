@@ -1,11 +1,11 @@
 // Visits a site in three fresh browser profiles (no choice, Reject, Accept) and records what each visit left behind.
 import { chromium } from 'playwright';
 import { findBanner } from './banner.js';
+import { BARE_HOST, stripUrl, valueShape, watchSetters } from './setby.js';
 import { matchPlatform } from './trackers.js';
 
 /** @typedef {import('./types.js').ScanResult} ScanResult */
 /** @typedef {import('./types.js').Run} Run */
-/** @typedef {import('./types.js').StorageItem} StorageItem */
 /** @typedef {import('playwright').Browser} Browser */
 /** @typedef {import('playwright').Page} Page */
 
@@ -15,7 +15,7 @@ import { matchPlatform } from './trackers.js';
  * if that matters.
  * @param {string} host
  */
-const site = (host) => (/^[\d.]+$|^\[|^[^.]+$/.test(host) ? host : host.split('.').slice(-2).join('.'));
+const site = (host) => (BARE_HOST.test(host) ? host : host.split('.').slice(-2).join('.'));
 
 /**
  * Whether a host or cookie domain belongs to the same site as the page host.
@@ -92,6 +92,7 @@ async function visit(browser, url, click, { timeoutMs, settleMs, bannerMs }) {
     /** @type {Set<string>} */
     const requests = new Set();
     context.on('request', (r) => requests.add(r.url()));
+    const setters = await watchSetters(context);
     const page = await context.newPage();
     page.setDefaultTimeout(timeoutMs);
     await settle(page, () => page.goto(url, { waitUntil: 'load' }), timeoutMs, settleMs);
@@ -105,7 +106,7 @@ async function visit(browser, url, click, { timeoutMs, settleMs, bannerMs }) {
       requests.clear(); // the "after" run starts at the click
       await settle(page, () => page.reload({ waitUntil: 'load' }), timeoutMs, settleMs);
     }
-    return { banner, run: await record(page, requests) };
+    return { banner, run: await record(page, requests, setters) };
   } finally {
     await context.close();
   }
@@ -144,23 +145,36 @@ async function settle(page, load, timeoutMs, settleMs) {
  * What the visit left behind: cookies, the page's storage keys and requests to other sites.
  * @param {Page} page
  * @param {Set<string>} requests
+ * @param {Awaited<ReturnType<typeof watchSetters>>} setters
  * @returns {Promise<Run>}
  */
-async function record(page, requests) {
-  const host = new URL(page.url()).hostname; // after redirects
-  const cookies = (await page.context().cookies()).map((c) => ({
+async function record(page, requests, setters) {
+  const { hostname: host, origin } = new URL(page.url()); // after redirects
+  const jar = await page.context().cookies();
+  await setters.flush();
+  const cookies = jar.map((c) => ({
     name: c.name,
     domain: c.domain,
     thirdParty: !sameSite(c.domain, host),
     expires: c.expires > 0 ? new Date(c.expires * 1000).toISOString() : null,
+    httpOnly: c.httpOnly,
+    secure: c.secure,
+    sameSite: c.sameSite,
+    setBy: setters.cookie(c.name, c.domain),
+    valueShape: valueShape(c.value),
   }));
-  /** @type {StorageItem[]} */
-  const storage = await page
+  const entries = await page
     .evaluate(() => [
-      ...Object.keys(localStorage).map((key) => ({ key, area: /** @type {const} */ ('local') })),
-      ...Object.keys(sessionStorage).map((key) => ({ key, area: /** @type {const} */ ('session') })),
+      ...Object.entries(localStorage).map(([key, value]) => ({ key, value, area: /** @type {const} */ ('local') })),
+      ...Object.entries(sessionStorage).map(([key, value]) => ({ key, value, area: /** @type {const} */ ('session') })),
     ])
     .catch(() => []); // storage can be blocked, e.g. on an error page
+  const storage = entries.map(({ key, value, area }) => ({
+    key,
+    area,
+    setBy: setters.storage(area, origin, key),
+    valueShape: valueShape(value),
+  }));
   const thirdParty = [...requests].filter((u) => /^https?:/.test(u) && !sameSite(new URL(u).hostname, host));
-  return { cookies, storage, requests: thirdParty.map((u) => ({ url: u })) };
+  return { cookies, storage, requests: [...new Set(thirdParty.map(stripUrl))].map((url) => ({ url })) };
 }

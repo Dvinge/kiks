@@ -16,6 +16,10 @@ let port = 0;
 beforeAll(async () => {
   server = createServer(async (req, res) => {
     const file = basename(new URL(req.url ?? '/', 'http://x').pathname);
+    if (file === 'set-cookie') return res.writeHead(200, { 'set-cookie': ['sid=SECRET-http; HttpOnly; SameSite=Strict', 'plain=1'] }).end();
+    if (file === 'set-by.js') {
+      return res.writeHead(200, { 'content-type': 'text/javascript' }).end(await readFile(new URL('fixtures/set-by.js', import.meta.url)));
+    }
     if (file === 'pixel.gif') return res.writeHead(200, { 'content-type': 'image/gif' }).end();
     try {
       const html = await readFile(new URL(`fixtures/${file}`, import.meta.url), 'utf8');
@@ -45,8 +49,8 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
   it.concurrent('unknown-first-party: a session cookie and storage keys, listed but not graded', async () => {
     const r = await scanFixture('unknown-first-party.html');
     expect(r.banner.found).toBe(false);
-    expect(r.runs.before.cookies).toEqual([{ name: 'session', domain: '127.0.0.1', thirdParty: false, expires: null }]);
-    expect(r.runs.before.storage).toEqual([
+    expect(r.runs.before.cookies).toMatchObject([{ name: 'session', domain: '127.0.0.1', thirdParty: false, expires: null }]);
+    expect(r.runs.before.storage).toMatchObject([
       { key: 'theme', area: 'local' },
       { key: 'tab', area: 'session' },
     ]);
@@ -111,6 +115,32 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     const r = await scanFixture('platform-no-buttons.html');
     expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: 'Cookiebot' });
     expect(grade(r).lines[0]).toBe('a consent tool loaded (Cookiebot), but kiks could not find its buttons');
+  });
+
+  it.concurrent('set-by: records who set each item, and never a value or a query string', async () => {
+    const r = await scanFixture('set-by.html');
+    const page = `http://127.0.0.1:${port}/set-by.html`;
+    const script = { via: 'script', urls: [`http://localhost:${port}/set-by.js`, page] };
+    const http = { via: 'http', urls: [`http://127.0.0.1:${port}/set-cookie`] };
+    const { cookies, storage, requests } = r.runs.before;
+
+    expect(Object.fromEntries(cookies.map((c) => [c.name, c.setBy]))).toEqual({
+      ext: script,
+      store: script,
+      sid: http,
+      plain: http,
+    });
+    expect(cookies.find((c) => c.name === 'sid')).toMatchObject({
+      httpOnly: true,
+      secure: false,
+      sameSite: 'Strict',
+      valueShape: { length: 11, kind: 'other' },
+    });
+    expect(cookies.find((c) => c.name === 'ext')).toMatchObject({ httpOnly: false, sameSite: 'Lax' });
+    expect(Object.fromEntries(storage.map((s) => [s.key, s.setBy]))).toEqual({ ls: script, ss: script, direct: null });
+    expect(storage.find((s) => s.key === 'ls')?.valueShape).toEqual({ length: 23, kind: 'json-like' });
+    expect(requests).toEqual([{ url: `http://localhost:${port}/set-by.js` }]);
+    expect(JSON.stringify({ result: r, grade: grade(r) })).not.toContain('SECRET');
   });
 });
 

@@ -68,7 +68,8 @@ How the grade works: https://github.com/Dvinge/kiks/blob/main/docs/grading.md
 you can check them, but never lower the grade.
 
 - `--json` prints `{ "result": ..., "grade": ... }`: the raw cookies, storage and requests per visit, and the grade
-  with its reasons and classified items.
+  with its reasons and classified items. Each cookie and storage key also says which script or response set it, never
+  its value. [The JSON fields](docs/scan-json.md).
 - Exit code: `0` for grade A, B or C, `1` for D or F (so a CI step fails), `2` when the scan could not run (bad URL,
   site not reachable, timeout), with the reason on stderr.
 - Colour only when the output is a terminal. Set `NO_COLOR=1` to turn it off.
