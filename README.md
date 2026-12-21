@@ -14,6 +14,24 @@ kiks is a free, open-source cookie banner and a scanner that checks it. It is be
 **Status: v0.1.** kiks scans a site and grades it, with a terminal report, `--json` and a share card. The banner
 itself is still to come. See the [changelog](CHANGELOG.md) for what is in the release and its known limits.
 
+## Use it with an AI agent
+
+*Coming next, not in v0.1.*
+
+kiks finds the cookies, and your AI agent works out what they are. Say you tell Claude Code, or another agent that can
+run commands, "set up kiks on this site":
+
+1. kiks opens the site and finds five cookies. It knows `_ga` is Google Analytics, but not what `gmid` is.
+2. For each cookie, kiks tells the agent which script or server set it.
+3. The agent looks at that script and at your code, and works out that `gmid` comes from the login system.
+4. It writes that down in `cookies.json` in your project: what the cookie is, who sets it and why. You check it and
+   approve. If the agent can't find out what a cookie is, it says so instead of guessing.
+5. The cookie banner and your cookie page use that file, so you don't write those texts yourself.
+
+When a new cookie shows up later, run it again. The agent only has to explain the new one.
+
+kiks itself uses no AI and needs no API key. Scanning and grading work without an agent.
+
 ## Usage
 
 ```sh
