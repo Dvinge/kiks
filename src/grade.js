@@ -1,5 +1,5 @@
 // Applies the rules in docs/grading.md to a scan result. Pure: no browser, no I/O.
-import { TRACKERS, matchName, matchRequest } from './trackers.js';
+import { matchName, matchRequest } from './trackers.js';
 
 /** @typedef {import('./types.js').ScanResult} ScanResult */
 /** @typedef {import('./types.js').Run} Run */
@@ -20,10 +20,9 @@ import { TRACKERS, matchName, matchRequest } from './trackers.js';
 
 /**
  * @param {Run} run
- * @param {Tracker[]} trackers
  * @returns {Item[]}
  */
-function classify(run, trackers) {
+function classify(run) {
   /** @type {Map<string, Item>} */
   const items = new Map();
   /** @param {Item['kind']} kind @param {string} name @param {Tracker | undefined} t */
@@ -31,9 +30,9 @@ function classify(run, trackers) {
     const item = t ? { kind, name, tracking: true, provider: t.provider, category: t.category } : { kind, name, tracking: false };
     if (!items.get(`${kind}:${name}`)?.tracking) items.set(`${kind}:${name}`, item);
   };
-  for (const c of run.cookies) add('cookie', c.name, matchName(c.name, c.domain, trackers));
-  for (const s of run.storage) add('storage', s.key, matchName(s.key, undefined, trackers));
-  for (const r of run.requests) add('request', new URL(r.url).hostname, matchRequest(r.url, trackers));
+  for (const c of run.cookies) add('cookie', c.name, matchName(c.name, c.domain));
+  for (const s of run.storage) add('storage', s.key, matchName(s.key, undefined));
+  for (const r of run.requests) add('request', new URL(r.url).hostname, matchRequest(r.url));
   return [...items.values()];
 }
 
@@ -64,18 +63,16 @@ const calls = (items) => !!items?.some((i) => i.tracking && i.kind === 'request'
 /**
  * Grade a scan. See docs/grading.md for the rules in plain words.
  * @param {ScanResult} result
- * @param {Tracker[]} [declared]  Extra entries that count as tracking, e.g. cookies a site declares as non-essential.
  * @returns {{ grade: Grade, lines: string[], items: { before: Item[], reject: Item[] | null, accept: Item[] | null } }}
  */
-export function grade(result, declared = []) {
-  const trackers = [...TRACKERS, ...declared];
+export function grade(result) {
   const { banner, runs } = result;
   const rejectTested = banner.found && banner.reject && runs.reject !== null;
   const acceptTested = banner.found && banner.accept && runs.accept !== null;
   const items = {
-    before: classify(runs.before, trackers),
-    reject: rejectTested && runs.reject ? classify(runs.reject, trackers) : null,
-    accept: acceptTested && runs.accept ? classify(runs.accept, trackers) : null,
+    before: classify(runs.before),
+    reject: rejectTested && runs.reject ? classify(runs.reject) : null,
+    accept: acceptTested && runs.accept ? classify(runs.accept) : null,
   };
 
   /** @type {Grade} */

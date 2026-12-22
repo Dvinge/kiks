@@ -122,11 +122,6 @@ describe('grade', () => {
     expect(r.grade).toBe('D');
     expect(r.lines[1]).toBe('before you click anything: stores 1 tracking item in browser storage');
   });
-
-  it('declared non-essential items count as tracking', () => {
-    const declared = [{ provider: 'example.com', category: /** @type {const} */ ('analytics'), name: /^lang$/ }];
-    expect(grade(scan({}, { before: firstParty }), declared).grade).toBe('D');
-  });
 });
 
 describe('trackers', () => {

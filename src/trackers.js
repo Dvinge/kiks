@@ -1,5 +1,5 @@
-// The built-in list of well-known trackers. Only items that match an entry here (or that a site
-// declares as non-essential) count as tracking. Anything else is listed as unknown and never lowers
+// The built-in list of well-known trackers. Only items that match an entry here count as
+// tracking, whatever a site's cookies.json says. Anything else is listed as unknown and never lowers
 // the grade, so an entry belongs here only when the name or host is used for nothing but tracking.
 
 /**

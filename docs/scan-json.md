@@ -1,6 +1,6 @@
 # The scan as JSON
 
-`kiks scan <url> --json` prints `{ "result": ..., "grade": ... }`. `result.runs` has one entry per visit: `before`,
+`kiks scan <url> --json` prints `{ "result": ..., "grade": ... }`, plus `"comparison"` with `--declared`. `result.runs` has one entry per visit: `before`,
 `reject` and `accept` (the last two are `null` when that button was not clicked). Each lists `cookies`, `storage` and
 `requests`.
 
@@ -49,3 +49,33 @@ rough kind: `digits`, `uuid`, `json-like` or `other`.
 
 Query strings and fragments are removed from the URLs in `setBy` and `requests` for the same reason. `result.url` is
 the address you typed, unchanged.
+
+## comparison
+
+Only with `--declared cookies.json`: how the scan differs from the file. [What the lists
+mean](cookies-json.md#compare-it-with-your-site).
+
+```json
+{
+  "undeclared": [
+    {
+      "name": "gmid",
+      "kind": "cookie",
+      "visits": ["before", "reject", "accept"],
+      "domain": "example.com",
+      "setBy": { "via": "script", "urls": ["https://example.com/login.js"] },
+      "valueShape": { "length": 3, "kind": "other" }
+    }
+  ],
+  "unseen": [{ "name": "old", "kind": "cookie" }],
+  "early": [{ "name": "theme", "kind": "localStorage", "category": "preferences", "visits": ["before", "reject"] }],
+  "conflicts": [{ "name": "_ga", "kind": "cookie", "provider": "Google Analytics", "visits": ["accept"] }]
+}
+```
+
+- `kind` is the one `cookies.json` uses: `cookie`, `localStorage` or `sessionStorage`.
+- `visits` are the visits the item was in. In `early` only `before` and `reject` are listed.
+- An `undeclared` item also has the other fields of the cookie or storage item above (shortened here), from the first
+  visit it was in. A cookie on two domains is listed twice.
+- `conflicts` are items declared as `essential` that are on the known tracker list. They don't change the exit code by
+  themselves; the grade counts them as tracking.

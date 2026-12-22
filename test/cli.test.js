@@ -3,11 +3,12 @@ import { parseCli, version } from '../src/cli.js';
 
 describe('parseCli', () => {
   it('reads the scan command, url and options', () => {
-    expect(parseCli(['scan', 'https://example.com', '--json', '--card', 'out.png'])).toEqual({
+    expect(parseCli(['scan', 'https://example.com', '--json', '--card', 'out.png', '--declared', 'cookies.json'])).toEqual({
       command: 'scan',
       url: 'https://example.com',
       json: true,
       card: 'out.png',
+      declared: 'cookies.json',
       help: false,
       version: false,
     });

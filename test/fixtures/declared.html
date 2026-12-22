@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>declared</title>
+<h1>Stores a theme and a gmid cookie on load, _ga_ABC123 after Accept</h1>
+<div id="banner" hidden>
+  <button id="yes">Accept all</button>
+  <button id="no">Reject all</button>
+</div>
+<script>
+  const consent = document.cookie.match(/consent=(\w+)/)?.[1];
+  if (!consent) document.getElementById('banner').hidden = false;
+  document.cookie = 'gmid=abc; max-age=3600';
+  localStorage.setItem('theme', 'dark');
+  if (consent === 'all') document.cookie = '_ga_ABC123=GS1.1.1; max-age=3600';
+  document.getElementById('yes').onclick = () => { document.cookie = 'consent=all; max-age=3600'; };
+  document.getElementById('no').onclick = () => { document.cookie = 'consent=necessary; max-age=3600'; };
+</script>

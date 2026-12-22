@@ -40,6 +40,11 @@ Loading Google Tag Manager (`googletagmanager.com`) is not tracking by itself. I
 Every other item is **unknown**: kiks lists it in the report so you can see it, and it never lowers the grade.
 A site's own session or language cookie is unknown, not tracking.
 
+A `cookies.json` never changes the grade. With `--declared`, kiks reports what is undeclared or set too early next to
+the grade, but a site gets the same grade with and without the file. Declaring a known tracker as `essential` does not
+help either: the list above wins, and the report says the two disagree.
+[How the comparison works](cookies-json.md#compare-it-with-your-site).
+
 ## The grades
 
 The first rule that matches, from F up, gives the grade. "Sets" means a tracking cookie or a tracking storage key.

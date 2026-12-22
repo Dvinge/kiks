@@ -70,8 +70,12 @@ you can check them, but never lower the grade.
 - `--json` prints `{ "result": ..., "grade": ... }`: the raw cookies, storage and requests per visit, and the grade
   with its reasons and classified items. Each cookie and storage key also says which script or response set it, never
   its value. [The JSON fields](docs/scan-json.md).
+- `--declared cookies.json` compares the scan with [your list of cookies](docs/cookies-json.md#compare-it-with-your-site):
+  what is on the site but not in the file (`undeclared`), what is there without a yes although the file says it needs one
+  (`early`), and what is in the file but was not found (`unseen`). It never changes the grade.
 - Exit code: `0` for grade A, B or C, `1` for D or F (so a CI step fails), `2` when the scan could not run (bad URL,
-  site not reachable, timeout), with the reason on stderr.
+  site not reachable, timeout), with the reason on stderr. With `--declared` it is also `1` when something is undeclared
+  or early, and `2` when the file is not valid.
 - Colour only when the output is a terminal. Set `NO_COLOR=1` to turn it off.
 
 ### Share card

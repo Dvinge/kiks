@@ -1,9 +1,12 @@
 // Scans the pages in test/fixtures, served locally. The page is loaded from 127.0.0.1; "localhost" on the same
 // server plays the third party. Nothing here touches the internet.
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { basename } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { tmpdir } from 'node:os';
+import { basename, join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { main } from '../src/cli.js';
+import { compare } from '../src/compare.js';
 import { grade } from '../src/grade.js';
 import { sameSite, scan } from '../src/scan.js';
 
@@ -141,6 +144,51 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     expect(storage.find((s) => s.key === 'ls')?.valueShape).toEqual({ length: 23, kind: 'json-like' });
     expect(requests).toEqual([{ url: `http://localhost:${port}/set-by.js` }]);
     expect(JSON.stringify({ result: r, grade: grade(r) })).not.toContain('SECRET');
+  });
+});
+
+describe('scan --declared', { timeout: 60_000 }, () => {
+  /** @param {string} name @param {string} kind @param {string} category */
+  const item = (name, kind, category) => /** @type {import('../src/declaration.js').DeclaredItem} */ ({
+    name, kind, category, provider: 'x', lifetime: '1 year', purpose: { en: 'x' },
+  });
+  const consent = item('consent', 'cookie', 'essential');
+
+  it('finds undeclared, unseen and early items, and a prefix covers its cookie', async () => {
+    const r = await scanFixture('declared.html');
+    const items = [consent, item('theme', 'localStorage', 'preferences'), item('_ga_*', 'cookie', 'analytics'), item('old', 'cookie', 'marketing')];
+    const c = compare(r, items);
+    expect(c.undeclared).toMatchObject([
+      {
+        name: 'gmid',
+        kind: 'cookie',
+        visits: ['before', 'reject', 'accept'],
+        domain: '127.0.0.1',
+        setBy: { via: 'script', urls: [`http://127.0.0.1:${port}/declared.html`] },
+        valueShape: { length: 3, kind: 'other' },
+      },
+    ]);
+    expect(c.unseen).toEqual([{ name: 'old', kind: 'cookie' }]);
+    expect(c.early).toEqual([{ name: 'theme', kind: 'localStorage', category: 'preferences', visits: ['before', 'reject'] }]);
+    expect(c.conflicts).toEqual([]);
+    expect(grade(r).grade).toBe('A');
+  });
+
+  it('the command: a tracker declared as essential keeps its D, and the JSON names the conflict', async () => {
+    const file = join(await mkdtemp(join(tmpdir(), 'kiks-')), 'cookies.json');
+    await writeFile(file, JSON.stringify({ version: 1, items: [consent, item('_ga', 'cookie', 'essential')] }));
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const code = await main(['scan', `http://127.0.0.1:${port}/sets-ga-before.html`, '--declared', file, '--json']);
+    const out = JSON.parse(log.mock.calls[0][0]);
+    log.mockRestore();
+    expect(code).toBe(1);
+    expect(out.grade.grade).toBe('D');
+    expect(out.comparison).toEqual({
+      undeclared: [],
+      unseen: [],
+      early: [],
+      conflicts: [{ name: '_ga', kind: 'cookie', provider: 'Google Analytics', visits: ['before', 'accept'] }],
+    });
   });
 });
 

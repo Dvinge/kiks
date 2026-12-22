@@ -96,6 +96,19 @@ describe('kiks validate', () => {
     log.mockRestore();
   });
 
+  it('scan --declared prints the same problems on stderr and exits 2 without scanning', async () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'kiks-')), 'cookies.json');
+    writeFileSync(file, JSON.stringify(withItem0({ category: 'statistics' })));
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await main(['scan', 'http://127.0.0.1:1/', '--declared', file])).toBe(2);
+    expect(await main(['scan', 'http://127.0.0.1:1/', '--declared', 'no-such-file.json'])).toBe(2);
+    expect(err.mock.calls.map((c) => c[0])).toEqual([
+      `${file}: items[0].category: "statistics" is not one of essential, preferences, analytics, replay, marketing`,
+      expect.stringMatching(/^kiks: could not read no-such-file\.json/),
+    ]);
+    err.mockRestore();
+  });
+
   it('exits 2 when the file is missing', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(await main(['validate', 'no-such-file.json'])).toBe(2);

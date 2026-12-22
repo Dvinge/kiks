@@ -12,6 +12,10 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 - `kiks scan --json` says who set each cookie and storage key (`setBy`: the script URLs or the response with
   `Set-Cookie`) and what its value looks like (`valueShape`: length and kind, never the value). Cookies also have
   `httpOnly`, `secure` and `sameSite`. See [docs/scan-json.md](docs/scan-json.md).
+- `kiks scan --declared cookies.json` compares the scan with the file: `undeclared` items with who set them, `early`
+  items (declared non-essential, but there before a choice or after Reject) and `unseen` ones. Undeclared or early items
+  give exit code `1`. The file never changes the grade: a known tracker declared as `essential` still counts, and the
+  report says so. See [docs/cookies-json.md](docs/cookies-json.md#compare-it-with-your-site).
 
 ### Changed
 

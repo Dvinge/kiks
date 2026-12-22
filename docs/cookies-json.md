@@ -1,8 +1,8 @@
 # cookies.json
 
 `cookies.json` lives in your repo and lists every cookie and browser storage item your site sets: what it is for, who
-sets it and how long it lives. The kiks banner and cookie page will be built from it, and the scan will compare what it
-finds with it, so the three can't drift apart.
+sets it and how long it lives. `kiks scan --declared` compares your site with it. The kiks banner and cookie page will be
+built from it too, so they can't drift apart.
 
 A small site, from [examples/cookies.json](../examples/cookies.json):
 
@@ -84,3 +84,40 @@ cookies.json: items[1].name: "_ga" (cookie) is declared twice
 
 `kiks validate` and the JSON Schema in [schema/cookies.schema.json](../schema/cookies.schema.json) check the same
 rules.
+
+## Compare it with your site
+
+```sh
+npx github:Dvinge/kiks scan example.com --declared cookies.json
+```
+
+The report ends with what differs. This is one of the test pages in this repo:
+
+```text
+  Compared with your cookies.json
+  1 undeclared (found, not in the file)
+    gmid (cookie on 127.0.0.1): before a choice, after Reject, after Accept, set by http://127.0.0.1:8765/declared.html
+  1 early (declared non-essential, there without a yes)
+    theme (localStorage, preferences): before a choice, after Reject
+  1 unseen (declared, not found in this scan; not an error)
+    old (cookie)
+```
+
+- **undeclared**: found on the page, but not in the file. Add it to the file, or remove it from the site.
+- **early**: declared with any category except `essential`, but there before a choice or after Reject. Set it only after
+  a yes, or correct its category if it really is essential.
+- **unseen**: in the file, but not found. For information only: a scan opens one page and does not log in.
+
+The exit code is `1` when something is undeclared or early, also when the grade is A, so you can run the command again
+to check that you are done. A file that is not valid gives the same messages as `kiks validate`, and exit code `2`
+without a scan. With `--json` the lists are in `comparison`; see [the JSON fields](scan-json.md#comparison).
+
+An item is matched by `kind` and `name`: the exact name, or a prefix ending in `*`. If several match, the exact name
+wins, then the longest prefix. Requests to other sites are not compared: the file only covers cookies and storage.
+
+**The file never changes the grade.** If you declare a known tracker such as `_ga` as `essential`, the grade still
+counts it as tracking, and the report says that the two disagree:
+
+```text
+  _ga (cookie) is declared essential, but is on the known tracker list (Google Analytics); the grade follows the list
+```
