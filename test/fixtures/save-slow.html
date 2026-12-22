@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>save-slow</title>
+<h1>The server saves the choice: only its answer, after 500 ms, sets the consent cookie and hides the banner</h1>
+<div id="banner" hidden>
+  <button id="yes">Accept all</button>
+  <button id="no">Reject all</button>
+</div>
+<script>
+  const banner = document.getElementById('banner');
+  const consent = document.cookie.match(/consent=(\w+)/)?.[1];
+  banner.hidden = !!consent;
+  if (consent === 'all') document.cookie = '_ga=GA1.1.1.1; max-age=3600';
+  const save = async (choice) => {
+    await fetch(`/save-choice?${choice}`);
+    banner.hidden = true;
+  };
+  document.getElementById('yes').onclick = () => save('all');
+  document.getElementById('no').onclick = () => save('necessary');
+</script>

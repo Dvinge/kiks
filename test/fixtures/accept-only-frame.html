@@ -1,4 +1,9 @@
 <!doctype html>
 <meta charset="utf-8">
-<p>We use cookies.</p>
-<button onclick="document.cookie = 'consent=all; max-age=3600'">OK</button>
+<div id="banner" hidden>
+  <p>We use cookies.</p>
+  <button onclick="document.cookie = 'consent=all; max-age=3600'">OK</button>
+</div>
+<script>
+  document.getElementById('banner').hidden = document.cookie.includes('consent=');
+</script>

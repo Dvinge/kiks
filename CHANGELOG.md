@@ -26,6 +26,9 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 - A connection that broke while the page loaded could hide the banner or a tracker and give a wrong grade. kiks now
   makes that visit again, at most three tries, and gives no grade (exit code `2`) when the page still did not load fully.
   See [docs/grading.md](docs/grading.md#when-the-page-did-not-load-fully).
+- kiks reloaded the page right after clicking Accept or Reject, which could cancel the request that saves the choice.
+  The report then described a visit without a choice. kiks now waits for the choice to be saved, and says "not tested"
+  when the banner is back after the reload. See [docs/grading.md](docs/grading.md#when-the-choice-was-not-saved).
 
 ### Changed
 

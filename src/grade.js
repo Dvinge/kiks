@@ -99,8 +99,10 @@ export function grade(result) {
   }
   lines.push(`before you click anything: ${describe(items.before)}`);
   if (items.reject) lines.push(`after Reject: ${describe(items.reject)}`);
+  else if (banner.reject) lines.push('after Reject: not tested, the choice was not saved');
   else if (banner.found || banner.platform) lines.push('after Reject: not tested, no Reject button was clicked');
   if (items.accept) lines.push(`after Accept: ${describe(items.accept)}`);
+  else if (banner.accept) lines.push('after Accept: not tested, the choice was not saved');
 
   const unknown = new Set(
     [items.before, items.reject, items.accept].flatMap((run) => (run ?? []).filter((i) => !i.tracking).map((i) => `${i.kind}:${i.name}`)),

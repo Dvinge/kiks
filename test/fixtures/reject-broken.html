@@ -1,13 +1,15 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>reject-broken</title>
-<h1>Writes _ga on load; Reject does nothing</h1>
+<h1>Writes _ga on load; Reject is saved but does not remove it</h1>
 <!-- Platform button ids with text the text matcher does not know. -->
-<div id="banner">
+<div id="banner" hidden>
   <button id="onetrust-accept-btn-handler">Ja tak</button>
   <button id="onetrust-reject-all-handler">Nej tak</button>
 </div>
 <script>
+  document.getElementById('banner').hidden = document.cookie.includes('consent=');
   document.cookie = '_ga=GA1.1.1.1; max-age=3600';
   document.getElementById('onetrust-accept-btn-handler').onclick = () => { document.cookie = 'consent=all; max-age=3600'; };
+  document.getElementById('onetrust-reject-all-handler').onclick = () => { document.cookie = 'consent=necessary; max-age=3600'; };
 </script>

@@ -51,8 +51,8 @@ Read these parts of the JSON:
 - `comparison.undeclared`: your work list. Each item has `name`, `kind`, `visits`, `setBy` and, for cookies, `domain`
   and `expires`.
 - `comparison.early` and `comparison.conflicts`: for the summary.
-- `result.banner` and `result.runs`: if `runs.accept` is `null`, kiks did not click Accept, so cookies that need a yes
-  are missing from the list. Say so in the summary.
+- `result.banner` and `result.runs`: if `runs.accept` is `null`, kiks did not click Accept or the site did not save the
+  choice, so cookies that need a yes are missing from the list. Say so in the summary.
 
 `setBy.via` is `script` (`urls` are the scripts, nearest first; the page's own URL means an inline script) or `http`
 (the response that sent the cookie). `null` means kiks did not see the write, so search the code. If a response sent a

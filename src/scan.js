@@ -44,6 +44,9 @@ const PLATFORM_BANNER_MS = 10_000;
 const BROKEN_CONNECTION =
   /ERR_(NETWORK_CHANGED|INTERNET_DISCONNECTED|NETWORK_IO_SUSPENDED|CONNECTION_(RESET|CLOSED|ABORTED|TIMED_OUT)|TIMED_OUT|ADDRESS_UNREACHABLE|EMPTY_RESPONSE)\b/;
 
+/** The longest wait for a choice to be saved, for pages that keep a request open after the click. */
+const SAVE_MS = 10_000;
+
 /** How often a visit is made before kiks gives up on loading the page fully. */
 const MAX_TRIES = 3;
 
@@ -113,7 +116,8 @@ async function visit(browser, url, click, opts) {
 
 /**
  * One visit in a fresh profile. With `click`, press that banner button, reload and record what is left.
- * Returns a null run when the button was not there or could not be clicked.
+ * Returns a null run when the button was not there, could not be clicked, or is back after the reload: then the choice
+ * was not saved, and the run would describe a visitor who never chose.
  * @param {Browser} browser
  * @param {string} url
  * @param {'accept' | 'reject' | null} click
@@ -128,8 +132,15 @@ async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs },
   try {
     /** @type {Set<string>} */
     const requests = new Set();
-    context.on('request', (r) => requests.add(r.url()));
+    /** @type {Set<import('playwright').Request>} */
+    const pending = new Set();
+    context.on('request', (r) => {
+      requests.add(r.url());
+      pending.add(r);
+    });
+    context.on('requestfinished', (r) => pending.delete(r));
     context.on('requestfailed', (r) => {
+      pending.delete(r);
       const error = r.failure()?.errorText ?? '';
       if (BROKEN_CONNECTION.test(error)) broken.set(r.url(), error);
     });
@@ -139,13 +150,19 @@ async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs },
     await settle(page, () => page.goto(url, { waitUntil: 'load' }), timeoutMs, settleMs);
 
     const platform = matchPlatform(requests);
+    const lookedFrom = Date.now();
     const buttons = await waitForBanner(page, click || platform ? Math.max(bannerMs, PLATFORM_BANNER_MS) : bannerMs);
     const banner = { found: !!(buttons.accept || buttons.reject), accept: !!buttons.accept, reject: !!buttons.reject, platform };
     if (click) {
       const button = buttons[click];
+      const bannerTookMs = Date.now() - lookedFrom;
+      pending.clear(); // only what the click starts can be the save
       if (!button || !(await button.click().then(() => true, () => false))) return { banner, run: null };
-      requests.clear(); // the "after" run starts at the click
+      await waitForQuiet(page, pending, settleMs);
+      requests.clear(); // the "after" run starts at the reload
       await settle(page, () => page.reload({ waitUntil: 'load' }), timeoutMs, settleMs);
+      // A banner that was late the first time is late again.
+      if ((await waitForBanner(page, bannerTookMs + bannerMs, click))[click]) return { banner, run: null };
     }
     return { banner, run: await record(page, requests, setters) };
   } finally {
@@ -154,16 +171,33 @@ async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs },
 }
 
 /**
+ * Wait until no request has been open for `quietMs`, at most SAVE_MS. Playwright's "networkidle" can't do this: it
+ * happens once per page load, so after a click it has already passed.
+ * @param {Page} page
+ * @param {Set<unknown>} pending  The open requests.
+ * @param {number} quietMs
+ */
+async function waitForQuiet(page, pending, quietMs) {
+  const deadline = Date.now() + SAVE_MS;
+  let quietFrom = Date.now();
+  while (Date.now() < deadline && Date.now() - quietFrom < quietMs) {
+    await page.waitForTimeout(50);
+    if (pending.size) quietFrom = Date.now();
+  }
+}
+
+/**
  * Look for the banner until a button shows up or `ms` have passed. Stops at the first button: a banner's buttons
- * appear together.
+ * appear together. With `only`, other buttons don't stop it.
  * @param {Page} page
  * @param {number} ms
+ * @param {'accept' | 'reject'} [only]
  */
-async function waitForBanner(page, ms) {
+async function waitForBanner(page, ms, only) {
   const deadline = Date.now() + ms;
   for (;;) {
     const buttons = await findBanner(page);
-    if (buttons.accept || buttons.reject || Date.now() >= deadline) return buttons;
+    if ((only ? buttons[only] : buttons.accept || buttons.reject) || Date.now() >= deadline) return buttons;
     await page.waitForTimeout(250);
   }
 }

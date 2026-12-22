@@ -4,6 +4,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { main } from '../src/cli.js';
 import { compare } from '../src/compare.js';
@@ -35,6 +36,10 @@ beforeAll(async () => {
     }
     if (file === 'reset') return req.socket.resetAndDestroy();
     if (file === 'set-cookie') return res.writeHead(200, { 'set-cookie': ['sid=SECRET-http; HttpOnly; SameSite=Strict', 'plain=1'] }).end();
+    if (file === 'save-choice') {
+      await setTimeout(500);
+      return res.writeHead(200, { 'set-cookie': `consent=${search.slice(1)}; Max-Age=3600; Path=/` }).end();
+    }
     if (file === 'set-by.js') {
       return res.writeHead(200, { 'content-type': 'text/javascript' }).end(await readFile(new URL('fixtures/set-by.js', import.meta.url)));
     }
@@ -108,7 +113,7 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     const r = await scanFixture('reject-broken.html');
     expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
     expect(cookies(r.runs.before)).toEqual(['_ga']);
-    expect(cookies(r.runs.reject)).toEqual(['_ga']);
+    expect(cookies(r.runs.reject)).toEqual(['_ga', 'consent']);
     expect(grade(r).grade).toBe('F');
   });
 
@@ -127,6 +132,25 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     expect(cookies(r.runs.reject)).toEqual(['consent']);
     expect(cookies(r.runs.accept)).toEqual(['consent']);
     expect(grade(r).grade).toBe('A');
+  });
+
+  it.concurrent('save-slow: the reload waits until the server has saved the choice', async () => {
+    const r = await scanFixture('save-slow.html');
+    expect(cookies(r.runs.before)).toEqual([]);
+    expect(cookies(r.runs.reject)).toEqual(['consent']);
+    expect(cookies(r.runs.accept)).toEqual(['_ga', 'consent']);
+    expect(grade(r).grade).toBe('A');
+  });
+
+  it.concurrent('banner-returns: the choice was not saved, so both visits are "not tested"', async () => {
+    const r = await scanFixture('banner-returns.html');
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(r.runs.reject).toBeNull();
+    expect(r.runs.accept).toBeNull();
+    const g = grade(r);
+    expect(g.grade).toBe('D'); // from the first visit; F needs a tested Reject
+    expect(g.lines).toContain('after Reject: not tested, the choice was not saved');
+    expect(g.lines).toContain('after Accept: not tested, the choice was not saved');
   });
 
   it.concurrent('platform-no-buttons: a consent tool loaded, so never "none needed"', async () => {

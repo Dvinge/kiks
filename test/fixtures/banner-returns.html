@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>banner-returns</title>
+<h1>Writes _ga on load; a click hides the banner but saves nothing, so it is back after a reload</h1>
+<div id="banner">
+  <button>Accept all</button>
+  <button>Reject all</button>
+</div>
+<script>
+  document.cookie = '_ga=GA1.1.1.1; max-age=3600';
+  document.getElementById('banner').onclick = (e) => { e.currentTarget.hidden = true; };
+</script>

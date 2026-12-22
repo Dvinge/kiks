@@ -63,7 +63,7 @@
 
 /**
  * One scan of one URL: three visits in fresh browser profiles.
- * `reject` and `accept` are null when that button was not found, so the visit could not be made.
+ * `reject` and `accept` are null when that button was not found, could not be clicked, or did not save the choice.
  * @typedef {object} ScanResult
  * @property {string} url
  * @property {string} scannedAt  ISO 8601 time of the scan.

@@ -6,6 +6,9 @@
 2. **Reject**: click the banner's Reject button (only if one is on the banner's first layer).
 3. **Accept**: click the banner's Accept button (only if one is there).
 
+After the click kiks waits until the site has saved the choice: no request open for two seconds, at most ten seconds in
+all. Then it reloads the page and [checks that the banner is gone](#when-the-choice-was-not-saved).
+
 After each visit kiks records every cookie, every localStorage and sessionStorage key, and every request to another
 site. Each of these is an **item**. The grade comes only from those facts, and you can check it by hand with your
 browser's developer tools.
@@ -92,6 +95,13 @@ a dead host, so scan from a network without such a filter.
 
 If the banner has no Reject button on its first layer, kiks does not make the Reject visit. The report says
 "not tested" and never claims that rejecting works. Such a site can still get a D or F from the before visit.
+
+### When the choice was not saved
+
+After the click and the reload, kiks looks for the same button again. If it is back, the site did not save the choice,
+and what is on the page says nothing about a visitor who chose. The same goes for a button kiks found but could not
+click. The report then says `after Reject: not tested, the choice was not saved` (or `after Accept: ...`), the run is
+`null` in `--json`, and the grade comes from the other visits.
 
 ## Example report lines
 
