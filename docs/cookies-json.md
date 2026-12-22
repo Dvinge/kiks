@@ -39,6 +39,8 @@ A small site, from [examples/cookies.json](../examples/cookies.json):
 
 The `$schema` line is optional. With it, editors such as VS Code complete the fields and flag mistakes as you type.
 
+An AI agent can write the file for you: see [Use it with an AI agent](../README.md#use-it-with-an-ai-agent).
+
 ## Fields
 
 | Field | Required | What it holds |

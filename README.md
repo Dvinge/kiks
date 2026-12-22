@@ -16,8 +16,6 @@ itself is still to come. See the [changelog](CHANGELOG.md) for what is in the re
 
 ## Use it with an AI agent
 
-*Coming next, not in v0.1.*
-
 kiks finds the cookies, and your AI agent works out what they are. Say you tell Claude Code, or another agent that can
 run commands, "set up kiks on this site":
 
@@ -26,9 +24,32 @@ run commands, "set up kiks on this site":
 3. The agent looks at that script and at your code, and works out that `gmid` comes from the login system.
 4. It writes that down in `cookies.json` in your project: what the cookie is, who sets it and why. You check it and
    approve. If the agent can't find out what a cookie is, it says so instead of guessing.
-5. The cookie banner and your cookie page use that file, so you don't write those texts yourself.
+5. The cookie banner and cookie page, still to come, will use that file, so you don't write those texts yourself.
 
 When a new cookie shows up later, run it again. The agent only has to explain the new one.
+
+To add it to a project for Claude Code, run this in the project's folder:
+
+```sh
+mkdir -p .claude/skills/kiks
+curl -fsSL https://raw.githubusercontent.com/Dvinge/kiks/main/skills/kiks/SKILL.md -o .claude/skills/kiks/SKILL.md
+```
+
+Then say "set up kiks on this site". Any other agent that can run commands can use it too: ask it to read
+[skills/kiks/SKILL.md](skills/kiks/SKILL.md) and follow it. It is one plain Markdown file.
+
+From a real run by Claude Code on the [small test shop](test/agent/README.md) in this repo (some rows left out, evidence
+shortened):
+
+| Item | What it is | Category | Evidence |
+| --- | --- | --- | --- |
+| `sid` | Links the visitor to their basket, which breaks without it | essential | `server.mjs:10-17` |
+| `ui.t` | Light or dark theme | preferences | `index.html:15-20` |
+| `_ga` | Tells visitors apart in Google Analytics | analytics | [Google's documentation](https://support.google.com/analytics/answer/11397207?hl=en) |
+| `tk_ai` | Random anonymous ID for Jetpack statistics | analytics | [Jetpack's documentation](https://jetpack.com/support/cookies/) |
+| `_sess_opt` | **Could not identify** | not declared | None found |
+
+An agent can still be wrong, so read the entries and their evidence before you use them.
 
 kiks itself uses no AI and needs no API key. Scanning and grading work without an agent.
 

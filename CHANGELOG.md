@@ -6,6 +6,10 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Added
 
+- A skill for Claude Code and other AI agents that can run commands, [skills/kiks/SKILL.md](skills/kiks/SKILL.md): it
+  scans a site, works out what each undeclared cookie is from your code and the vendor's documentation, and writes
+  `cookies.json`. What it finds no evidence for stays undeclared and is listed. See
+  [Use it with an AI agent](README.md#use-it-with-an-ai-agent).
 - `cookies.json` format for declaring every cookie and storage item a site sets, with a JSON Schema
   (`schema/cookies.schema.json`) so editors complete it, an example and [docs](docs/cookies-json.md).
 - `kiks validate [cookies.json]` checks the file and prints one line per problem (exit `1`), or `N items, ok`.

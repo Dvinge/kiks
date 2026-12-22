@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="da">
+<meta charset="utf-8">
+<title>Kopper og krus</title>
+<h1>Kopper og krus</h1>
+<p>Kurv: {{COUNT}} varer</p>
+<form method="post" action="/basket"><button>Læg en kop i kurven</button></form>
+<button id="theme">Skift tema</button>
+<div id="banner" hidden>
+  <p>Vi bruger cookies til statistik.</p>
+  <button id="yes">Accepter alle</button>
+  <button id="no">Afvis alle</button>
+</div>
+<script>
+  function setTheme(theme) {
+    document.documentElement.style.colorScheme = theme;
+    localStorage.setItem('ui.t', theme);
+  }
+  setTheme(localStorage.getItem('ui.t') ?? 'light');
+  document.getElementById('theme').onclick = () => setTheme(localStorage.getItem('ui.t') === 'dark' ? 'light' : 'dark');
+
+  function load(src) {
+    const s = document.createElement('script');
+    s.src = src;
+    document.head.append(s);
+  }
+  const choice = document.cookie.match(/(?:^|; )valg=(\w+)/)?.[1];
+  if (!choice) document.getElementById('banner').hidden = false;
+  if (choice === 'ja') {
+    window.dataLayer = [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', 'G-XXXXXXXXXX');
+    load('https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX');
+    window._tkq = [['recordEvent', 'kopper_page_view']];
+    load('https://stats.wp.com/w.js');
+  }
+  const choose = (value) => {
+    document.cookie = `valg=${value}; path=/; max-age=${180 * 86400}`;
+    document.getElementById('banner').hidden = true;
+  };
+  document.getElementById('yes').onclick = () => choose('ja');
+  document.getElementById('no').onclick = () => choose('nej');
+</script>
+</html>
