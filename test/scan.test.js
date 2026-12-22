@@ -16,9 +16,24 @@ import { sameSite, scan } from '../src/scan.js';
 let server;
 let port = 0;
 
+/**
+ * Page loads of banner-script.html per query string. `?break=<n>` breaks the connection of its script in the first n.
+ * @type {Map<string, number>}
+ */
+const loads = new Map();
+
 beforeAll(async () => {
   server = createServer(async (req, res) => {
-    const file = basename(new URL(req.url ?? '/', 'http://x').pathname);
+    const { pathname, search } = new URL(req.url ?? '/', 'http://x');
+    const file = basename(pathname);
+    if (file === 'hang') return; // never answers
+    if (file === 'banner-script.html') loads.set(search, (loads.get(search) ?? 0) + 1);
+    if (file === 'banner-script.js') {
+      const page = new URL(req.headers.referer ?? '');
+      if ((loads.get(page.search) ?? 0) <= Number(page.searchParams.get('break'))) return req.socket.resetAndDestroy();
+      return res.writeHead(200, { 'content-type': 'text/javascript' }).end(await readFile(new URL('fixtures/banner-script.js', import.meta.url)));
+    }
+    if (file === 'reset') return req.socket.resetAndDestroy();
     if (file === 'set-cookie') return res.writeHead(200, { 'set-cookie': ['sid=SECRET-http; HttpOnly; SameSite=Strict', 'plain=1'] }).end();
     if (file === 'set-by.js') {
       return res.writeHead(200, { 'content-type': 'text/javascript' }).end(await readFile(new URL('fixtures/set-by.js', import.meta.url)));
@@ -118,6 +133,31 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     const r = await scanFixture('platform-no-buttons.html');
     expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: 'Cookiebot' });
     expect(grade(r).lines[0]).toBe('a consent tool loaded (Cookiebot), but kiks could not find its buttons');
+  });
+
+  it.concurrent('banner-script: a request the page cancels is normal and causes no second try', async () => {
+    const r = await scanFixture('banner-script.html');
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(grade(r).grade).toBe('D');
+    expect(loads.get('')).toBe(5); // before, and reject and accept with a reload each
+  });
+
+  it.concurrent('banner-script: a broken connection on the first visit is tried again, with the same grade', async () => {
+    const r = await scanFixture('banner-script.html?break=1');
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(grade(r).grade).toBe('D');
+    expect(loads.get('?break=1')).toBe(6);
+  });
+
+  it.concurrent('banner-script: a connection that keeps breaking gives an error after three tries, not a grade', async () => {
+    await expect(scanFixture('banner-script.html?break=99')).rejects.toThrow(
+      `the page did not load fully in 3 tries, so there is no grade (net::ERR_CONNECTION_RESET: http://127.0.0.1:${port}/banner-script.js)`,
+    );
+    expect(loads.get('?break=99')).toBe(3);
+  });
+
+  it.concurrent('a page whose own connection keeps breaking gives the same error', async () => {
+    await expect(scanFixture('reset')).rejects.toThrow('the page did not load fully in 3 tries');
   });
 
   it.concurrent('set-by: records who set each item, and never a value or a query string', async () => {

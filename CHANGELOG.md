@@ -21,6 +21,12 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
   give exit code `1`. The file never changes the grade: a known tracker declared as `essential` still counts, and the
   report says so. See [docs/cookies-json.md](docs/cookies-json.md#compare-it-with-your-site).
 
+### Fixed
+
+- A connection that broke while the page loaded could hide the banner or a tracker and give a wrong grade. kiks now
+  makes that visit again, at most three tries, and gives no grade (exit code `2`) when the page still did not load fully.
+  See [docs/grading.md](docs/grading.md#when-the-page-did-not-load-fully).
+
 ### Changed
 
 - Request URLs in `--json` no longer include the query string, which can carry visitor ids. A host called twice with

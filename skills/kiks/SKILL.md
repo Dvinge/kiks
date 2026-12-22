@@ -43,8 +43,8 @@ Then scan, with the output in a temporary file outside the project:
 npx github:Dvinge/kiks scan <url> --declared cookies.json --json > <tmp>/scan.json
 ```
 
-Exit code `1` is normal here: it means something is undeclared or early, or the grade is D or F. `2` means the scan did
-not run; the reason is on stderr.
+Exit code `1` is normal here: it means something is undeclared or early, or the grade is D or F. `2` means there is no
+result; the reason is on stderr. If it says the page did not load fully, scan again.
 
 Read these parts of the JSON:
 

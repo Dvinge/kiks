@@ -20,7 +20,8 @@ Options:
   -h, --help          Show this help
   -v, --version       Show the version
 
-Exit codes: 0 for grade A, B or C; 1 for D or F; 2 when the scan could not run.
+Exit codes: 0 for grade A, B or C; 1 for D or F; 2 when the scan could not run
+or the page did not load fully.
 With --declared also 1 for undeclared or early items, and 2 when the file is not valid.
 validate exits 0 when the file is valid, 1 when it has problems, 2 when it cannot be read.
 Colour is used only on a terminal; set NO_COLOR to turn it off.

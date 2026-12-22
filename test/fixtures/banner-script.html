@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>banner-script</title>
+<h1>The banner comes from a separate script; one request is always cancelled by the page</h1>
+<script src="/banner-script.js"></script>
+<script>
+  const cancel = new AbortController();
+  fetch('{{THIRD}}/hang', { signal: cancel.signal }).catch(() => {});
+  setTimeout(() => cancel.abort(), 50);
+</script>

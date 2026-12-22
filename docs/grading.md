@@ -72,6 +72,22 @@ or Reject button, the first line says `a consent tool loaded (Cookiebot), but ki
 never says "none needed" then, and the "no banner" part of the F rule does not apply: a banner kiks could not read is
 not a missing banner.
 
+### When the page did not load fully
+
+If a connection breaks while the page loads (you switch Wi-Fi or VPN, or a server drops the connection), the consent
+banner or a tracker may be missing, and the grade would be wrong. kiks then makes that visit again in a fresh browser, at
+most three tries in all. If requests are still lost on the third try, there is no grade: kiks exits with `2` and names
+the error and the request:
+
+```
+kiks: could not scan https://example.com: the page did not load fully in 3 tries, so there is no grade (net::ERR_NETWORK_CHANGED: https://example.com/consent.js)
+```
+
+These failed requests are normal and change nothing: ones the page or browser cancelled or blocked (`ERR_ABORTED`,
+`ERR_BLOCKED_BY_*`), and ones to a host that does not exist or refuses the connection (`ERR_NAME_NOT_RESOLVED`,
+`ERR_CONNECTION_REFUSED`), such as an old script tag. If your network blocks trackers by DNS, kiks can't tell that from
+a dead host, so scan from a network without such a filter.
+
 ### When Reject is not found
 
 If the banner has no Reject button on its first layer, kiks does not make the Reject visit. The report says

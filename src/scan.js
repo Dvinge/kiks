@@ -1,4 +1,5 @@
 // Visits a site in three fresh browser profiles (no choice, Reject, Accept) and records what each visit left behind.
+import { setTimeout } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { findBanner } from './banner.js';
 import { BARE_HOST, stripUrl, valueShape, watchSetters } from './setby.js';
@@ -36,7 +37,18 @@ export const sameSite = (domain, pageHost) => site(domain.replace(/^\./, '').toL
 const PLATFORM_BANNER_MS = 10_000;
 
 /**
- * Scan one URL.
+ * Errors that mean the connection broke while the page loaded, so a new try can go differently. Not here: requests the
+ * page or browser cancelled (ERR_ABORTED, ERR_BLOCKED_BY_*), and hosts that do not exist or refuse everyone
+ * (ERR_NAME_NOT_RESOLVED, ERR_CONNECTION_REFUSED), which a dead script tag gives on every visit.
+ */
+const BROKEN_CONNECTION =
+  /ERR_(NETWORK_CHANGED|INTERNET_DISCONNECTED|NETWORK_IO_SUSPENDED|CONNECTION_(RESET|CLOSED|ABORTED|TIMED_OUT)|TIMED_OUT|ADDRESS_UNREACHABLE|EMPTY_RESPONSE)\b/;
+
+/** How often a visit is made before kiks gives up on loading the page fully. */
+const MAX_TRIES = 3;
+
+/**
+ * Scan one URL. Throws when a page could not be loaded fully: half a page would get a wrong grade.
  * @param {string} url
  * @param {ScanOptions} [options]
  * @returns {Promise<ScanResult>}
@@ -76,15 +88,40 @@ async function launch() {
 }
 
 /**
+ * A visit where no request was lost to a broken connection, trying again in a fresh profile when one was.
+ * @param {Browser} browser
+ * @param {string} url
+ * @param {'accept' | 'reject' | null} click
+ * @param {Required<ScanOptions>} opts
+ */
+async function visit(browser, url, click, opts) {
+  for (let tries = 1; ; tries++) {
+    /** @type {Map<string, string>} */
+    const broken = new Map(); // request URL -> error
+    const result = await visitOnce(browser, url, click, opts, broken).catch((err) => {
+      if (broken.size === 0) throw err; // e.g. an unknown host or a timeout
+    });
+    if (result && broken.size === 0) return result;
+    if (tries === MAX_TRIES) {
+      const [[lost, error]] = broken;
+      const more = broken.size > 1 ? ` and ${broken.size - 1} more` : '';
+      throw new Error(`the page did not load fully in ${MAX_TRIES} tries, so there is no grade (${error}: ${stripUrl(lost)}${more})`);
+    }
+    await setTimeout(opts.settleMs); // give the network a moment to come back
+  }
+}
+
+/**
  * One visit in a fresh profile. With `click`, press that banner button, reload and record what is left.
  * Returns a null run when the button was not there or could not be clicked.
  * @param {Browser} browser
  * @param {string} url
  * @param {'accept' | 'reject' | null} click
  * @param {Required<ScanOptions>} opts
+ * @param {Map<string, string>} broken  Filled with the requests lost to a broken connection.
  * @returns {Promise<{ banner: ScanResult['banner'], run: Run | null }>}
  */
-async function visit(browser, url, click, { timeoutMs, settleMs, bannerMs }) {
+async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs }, broken) {
   // A plain Chrome user agent: some sites hide their banner from "HeadlessChrome".
   const userAgent = `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${browser.version()} Safari/537.36`;
   const context = await browser.newContext({ userAgent });
@@ -92,6 +129,10 @@ async function visit(browser, url, click, { timeoutMs, settleMs, bannerMs }) {
     /** @type {Set<string>} */
     const requests = new Set();
     context.on('request', (r) => requests.add(r.url()));
+    context.on('requestfailed', (r) => {
+      const error = r.failure()?.errorText ?? '';
+      if (BROKEN_CONNECTION.test(error)) broken.set(r.url(), error);
+    });
     const setters = await watchSetters(context);
     const page = await context.newPage();
     page.setDefaultTimeout(timeoutMs);
