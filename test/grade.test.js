@@ -132,6 +132,22 @@ describe('trackers', () => {
     expect(matchName('_gallery', 'example.com')).toBeUndefined();
   });
 
+  it('matches Matomo cookies with and without the site suffix', () => {
+    for (const name of ['_pk_id', '_pk_id.1.608e', '_pk_ses.1.608e', '_pk_cvar.1.608e', '_pk_ref.1.608e']) {
+      expect(matchName(name, 'example.com')).toMatchObject({ provider: 'Matomo', category: 'analytics' });
+    }
+    expect(matchName('_pk_idea', 'example.com')).toBeUndefined();
+  });
+
+  it('matches the Meta Pixel, not the Facebook login SDK on the same host', () => {
+    for (const path of ['en_US/fbevents.js', 'signals/config/123']) {
+      expect(matchRequest(`https://connect.facebook.net/${path}`)?.provider).toBe('Meta');
+    }
+    for (const path of ['da_DK/sdk.js', 'en_US/bundle/sdk.js/', 'app_config/json/123/']) {
+      expect(matchRequest(`https://connect.facebook.net/${path}`)).toBeUndefined();
+    }
+  });
+
   it('matches request hosts and paths, including subdomains', () => {
     expect(matchRequest('https://www.facebook.com/tr?id=1')?.provider).toBe('Meta');
     expect(matchRequest('https://www.facebook.com/plugins/like.php')).toBeUndefined();

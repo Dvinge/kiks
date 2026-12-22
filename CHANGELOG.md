@@ -30,6 +30,12 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
   The report then described a visit without a choice. kiks now waits for the choice to be saved, and says "not tested"
   when the banner is back after the reload. See [docs/grading.md](docs/grading.md#when-the-choice-was-not-saved).
 
+- Facebook's login SDK no longer counts as tracking. Only the Meta Pixel does (`fbevents.js` and `/signals/` on
+  `connect.facebook.net`, `facebook.com/tr`, the cookies `_fbp` and `_fbc`), so a site that only offers Facebook login can
+  get a better grade.
+- Matomo's cookies (`_pk_id`, `_pk_ses`, `_pk_cvar`, `_pk_ref`) now count as analytics. A site that sets them before a
+  choice or after Reject gets a lower grade than before.
+
 ### Changed
 
 - Request URLs in `--json` no longer include the query string, which can carry visitor ids. A host called twice with

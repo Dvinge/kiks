@@ -10,7 +10,7 @@
  * @property {RegExp} [name]    Cookie name or localStorage/sessionStorage key.
  * @property {string} [domain]  With `name`: only cookies set on this domain (or a subdomain). Not used for storage.
  * @property {string} [host]    Request host; subdomains match too.
- * @property {string} [path]    With `host`: the request path must start with this.
+ * @property {RegExp} [path]    With `host`: the request path must match this.
  */
 
 /** @type {Tracker[]} */
@@ -25,8 +25,11 @@ export const TRACKERS = [
   { provider: 'Google Ads', category: 'advertising', host: 'doubleclick.net' },
   { provider: 'Google Ads', category: 'advertising', host: 'googleadservices.com' },
   { provider: 'Meta', category: 'advertising', name: /^_fb[pc]$/ },
-  { provider: 'Meta', category: 'advertising', host: 'connect.facebook.net' },
-  { provider: 'Meta', category: 'advertising', host: 'facebook.com', path: '/tr' },
+  // Only the Pixel: the same host serves the SDK for Facebook login.
+  { provider: 'Meta', category: 'advertising', host: 'connect.facebook.net', path: /^\/([^/]+\/fbevents\.js$|signals\/)/ },
+  { provider: 'Meta', category: 'advertising', host: 'facebook.com', path: /^\/tr/ },
+  // Matomo is often self-hosted, so only its cookie names identify it.
+  { provider: 'Matomo', category: 'analytics', name: /^_pk_(id|ses|cvar|ref)(\..+)?$/ },
   { provider: 'Hotjar', category: 'analytics', name: /^_hj/ },
   { provider: 'Hotjar', category: 'analytics', host: 'hotjar.com' },
   { provider: 'Hotjar', category: 'analytics', host: 'hotjar.io' },
@@ -35,7 +38,7 @@ export const TRACKERS = [
   { provider: 'Microsoft Advertising', category: 'advertising', name: /^_uet(sid|vid)$/ },
   { provider: 'Microsoft Advertising', category: 'advertising', host: 'bat.bing.com' },
   { provider: 'LinkedIn', category: 'advertising', host: 'px.ads.linkedin.com' },
-  { provider: 'LinkedIn', category: 'advertising', host: 'linkedin.com', path: '/px' },
+  { provider: 'LinkedIn', category: 'advertising', host: 'linkedin.com', path: /^\/px/ },
   { provider: 'TikTok', category: 'advertising', name: /^_ttp$/ },
   { provider: 'TikTok', category: 'advertising', host: 'analytics.tiktok.com' },
 ];
@@ -82,7 +85,7 @@ export function matchName(name, domain, trackers = TRACKERS) {
 export function matchRequest(url, trackers = TRACKERS) {
   const { hostname, pathname } = new URL(url);
   return trackers.find(
-    (t) => t.host && onDomain(hostname, t.host) && (!t.path || pathname.startsWith(t.path)),
+    (t) => t.host && onDomain(hostname, t.host) && (!t.path || t.path.test(pathname)),
   );
 }
 

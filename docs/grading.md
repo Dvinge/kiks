@@ -27,7 +27,8 @@ Each entry names the provider and a category (analytics or advertising). Example
 | requests to `google-analytics.com`, `analytics.google.com` | Google Analytics |
 | cookies `_gcl_*`; `IDE` and `test_cookie` on `doubleclick.net` | Google Ads |
 | requests to `doubleclick.net`, `googleadservices.com` | Google Ads |
-| cookies `_fbp`, `_fbc`; requests to `connect.facebook.net`, `facebook.com/tr` | Meta |
+| cookies `_fbp`, `_fbc`; requests to `facebook.com/tr`, and to `fbevents.js` and `/signals/` on `connect.facebook.net` | Meta |
+| cookies `_pk_id`, `_pk_ses`, `_pk_cvar`, `_pk_ref`, also with a suffix (`_pk_id.1.608e`) | Matomo |
 | cookies and storage keys `_hj*`; requests to `hotjar.com`, `hotjar.io` | Hotjar |
 | cookies `_clck`, `_clsk`; requests to `clarity.ms` | Microsoft Clarity |
 | cookies `_uetsid`, `_uetvid`; requests to `bat.bing.com` | Microsoft Advertising |
@@ -39,6 +40,8 @@ storage keys of the same name.
 
 Loading Google Tag Manager (`googletagmanager.com`) is not tracking by itself. If the tags it loads set `_ga` or call
 `google-analytics.com`, those items count.
+
+Meta's SDK for Facebook login (`sdk.js` on `connect.facebook.net`) is not tracking either. Only the Meta Pixel counts.
 
 Every other item is **unknown**: kiks lists it in the report so you can see it, and it never lowers the grade.
 A site's own session or language cookie is unknown, not tracking.
