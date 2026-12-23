@@ -29,6 +29,7 @@ Each entry names the provider and a category (analytics or advertising). Example
 | requests to `doubleclick.net`, `googleadservices.com` | Google Ads |
 | cookies `_fbp`, `_fbc`; requests to `facebook.com/tr`, and to `fbevents.js` and `/signals/` on `connect.facebook.net` | Meta |
 | cookies `_pk_id`, `_pk_ses`, `_pk_cvar`, `_pk_ref`, also with a suffix (`_pk_id.1.608e`) | Matomo |
+| cookies `nmstat`, `siteimproveses`; requests to `siteimproveanalytics.com`, `siteimproveanalytics.io` | Siteimprove |
 | cookies and storage keys `_hj*`; requests to `hotjar.com`, `hotjar.io` | Hotjar |
 | cookies `_clck`, `_clsk`; requests to `clarity.ms` | Microsoft Clarity |
 | cookies `_uetsid`, `_uetvid`; requests to `bat.bing.com` | Microsoft Advertising |
@@ -78,6 +79,17 @@ or Reject button, the first line says `a consent tool loaded (Cookiebot), but ki
 never says "none needed" then, and the "no banner" part of the F rule does not apply: a banner kiks could not read is
 not a missing banner.
 
+### When a cookie notice is there but its buttons were not found
+
+A site can also have a banner of its own with button texts kiks does not know. If kiks finds no Accept or Reject button,
+it looks for something that seems to be a cookie notice: a bar that stays in view, a dialog, or an element whose id or
+class contains `cookie` or `consent`. It must be visible, mention cookies and hold a button. Then the first line says
+`a cookie notice seems to be there, but kiks could not find its buttons`, `banner.notice` is `true` in `--json`, and the
+grade follows the same rule as for a consent tool: never "none needed", and no F for a missing banner.
+
+A link to a cookie policy or a lone "Cookie settings" button is not a notice. This is a guess from how the page looks, so
+check the page yourself when you see this line.
+
 ### When the page did not load fully
 
 If a connection breaks while the page loads (you switch Wi-Fi or VPN, or a server drops the connection), the consent
@@ -115,6 +127,7 @@ The lines state what was measured, nothing more.
 | A | `banner found with Accept and Reject`<br>`before you click anything: no tracking cookies, storage or requests`<br>`after Reject: no tracking cookies, storage or requests`<br>`after Accept: sets 2 tracking cookies, sends requests to Google Analytics` |
 | A | `no banner found, and none needed` |
 | A | `a consent tool loaded (Cookiebot), but kiks could not find its buttons`<br>`before you click anything: no tracking cookies, storage or requests` |
+| A | `a cookie notice seems to be there, but kiks could not find its buttons`<br>`before you click anything: no tracking cookies, storage or requests` |
 | B | `banner found with Accept, but no Reject on the first layer`<br>`after Reject: not tested, no Reject button was clicked` |
 | C | `before you click anything: sends requests to Google Analytics` |
 | D | `before you click anything: sets 2 tracking cookies, sends requests to Google Analytics`<br>`after Reject: no tracking cookies, storage or requests` |

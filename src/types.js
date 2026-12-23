@@ -59,6 +59,7 @@
  * @property {boolean} accept
  * @property {boolean} reject
  * @property {string | null} [platform]  The consent platform whose script loaded (e.g. "Cookiebot"), null if none seen.
+ * @property {boolean} [notice]  No buttons were found, but something that looks like a cookie notice is on the page.
  */
 
 /**

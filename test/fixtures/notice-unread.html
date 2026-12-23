@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>notice-unread</title>
+<h1>A cookie notice with button texts kiks does not know</h1>
+<!-- The query string picks one kind of notice: ?bar, ?dialog, ?named, ?shadow or ?frame. -->
+<template id="bar"><div style="position: fixed; bottom: 0"><p>Vi bruger cookies.</p><button>Fint</button> <button>Indstillinger</button></div></template>
+<template id="dialog"><div role="dialog"><nav><a href="#om">Om</a></nav><p>Vi passer på dine data.</p><a href="#">Fint</a> <a href="/cookies">Læs om cookies</a></div></template>
+<template id="named"><div class="CookieBar"><p>This site uses <a href="/cookies">cookies</a>.</p><a class="btn" href="/ok">Got it</a></div></template>
+<template id="shadow"><site-notice style="position: fixed; bottom: 0"></site-notice></template>
+<template id="frame"><iframe style="position: fixed; bottom: 0" srcdoc="<p>Vi bruger cookies.</p><button>Fint</button>"></iframe></template>
+<script>
+  const kind = location.search.slice(1) || 'bar';
+  document.body.append(document.getElementById(kind).content.cloneNode(true));
+  const host = document.querySelector('site-notice');
+  if (host) host.attachShadow({ mode: 'open' }).innerHTML = '<p>Vi bruger cookies.</p><button>Fint</button>';
+</script>

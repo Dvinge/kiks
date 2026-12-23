@@ -35,6 +35,12 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
   get a better grade.
 - Matomo's cookies (`_pk_id`, `_pk_ses`, `_pk_cvar`, `_pk_ref`) now count as analytics. A site that sets them before a
   choice or after Reject gets a lower grade than before.
+- A cookie notice whose buttons kiks could not find was reported as "no banner found, and none needed". The report now
+  says that a cookie notice seems to be there, and `--json` has `banner.notice`. See
+  [docs/grading.md](docs/grading.md#when-a-cookie-notice-is-there-but-its-buttons-were-not-found).
+- Buttons such as "Ja til cookies", "Nej tak til cookies" and "Yes to cookies" are now found as Accept and Reject.
+- Siteimprove's cookies (`nmstat`, `siteimproveses`) and requests now count as analytics. A site that has them before a
+  choice or after Reject can get a lower grade than before.
 
 ### Changed
 

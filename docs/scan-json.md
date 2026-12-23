@@ -4,6 +4,10 @@
 `reject` and `accept` (the last two are `null` when that button was not clicked, or when the
 [choice was not saved](grading.md#when-the-choice-was-not-saved)). Each lists `cookies`, `storage` and `requests`.
 
+`result.banner` says what the first visit found: `found`, `accept` and `reject` (buttons on the first layer), `platform`
+(the consent platform that loaded, or `null`) and `notice` (`true` when no button was found but a [cookie notice seems to
+be there](grading.md#when-a-cookie-notice-is-there-but-its-buttons-were-not-found)).
+
 When there is no grade (exit code `2`), stdout is empty and the reason is on stderr. That includes a page that [did not
 load fully](grading.md#when-the-page-did-not-load-fully).
 

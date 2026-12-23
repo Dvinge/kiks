@@ -109,6 +109,15 @@ describe('grade', () => {
     for (const r of [clean, tracking]) expect(r.lines.join('\n')).not.toMatch(/none needed|no banner found/);
   });
 
+  it('cookie notice kiks could not read: never "none needed", and no F for a missing banner', () => {
+    const notice = { ...none, notice: true };
+    const clean = grade(scan(notice, { reject: null, accept: null }));
+    expect(clean.grade).toBe('A');
+    expect(clean.lines[0]).toBe('a cookie notice seems to be there, but kiks could not find its buttons');
+    expect(clean.lines).toContain('after Reject: not tested, no Reject button was clicked');
+    expect(grade(scan(notice, { before: ga, reject: null, accept: null })).grade).toBe('D');
+  });
+
   it('Reject not found: the Reject visit is "not tested", never "works"', () => {
     const r = grade(scan({ reject: false }, { before: ga, reject: null }));
     expect(r.grade).toBe('D');
@@ -155,6 +164,14 @@ describe('trackers', () => {
     expect(matchRequest('https://nothotjar.com/')).toBeUndefined();
     // Loading the tag manager alone is not tracking; what it then sends is.
     expect(matchRequest('https://www.googletagmanager.com/gtag/js?id=G-1')).toBeUndefined();
+  });
+
+  it('Siteimprove is analytics', () => {
+    const siteimprove = { provider: 'Siteimprove', category: 'analytics' };
+    expect(matchName('nmstat', '.example.com')).toMatchObject(siteimprove);
+    expect(matchName('siteimproveses', '.example.com')).toMatchObject(siteimprove);
+    expect(matchRequest('https://siteimproveanalytics.com/js/siteanalyze_1.js')).toMatchObject(siteimprove);
+    expect(matchRequest('https://1.global.siteimproveanalytics.io/image.aspx')).toMatchObject(siteimprove);
   });
 
   it('names the consent platform a page loaded', () => {

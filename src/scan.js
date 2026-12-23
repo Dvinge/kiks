@@ -1,7 +1,7 @@
 // Visits a site in three fresh browser profiles (no choice, Reject, Accept) and records what each visit left behind.
 import { setTimeout } from 'node:timers/promises';
 import { chromium } from 'playwright';
-import { findBanner } from './banner.js';
+import { findBanner, hasCookieNotice } from './banner.js';
 import { BARE_HOST, stripUrl, valueShape, watchSetters } from './setby.js';
 import { matchPlatform } from './trackers.js';
 
@@ -152,7 +152,9 @@ async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs },
     const platform = matchPlatform(requests);
     const lookedFrom = Date.now();
     const buttons = await waitForBanner(page, click || platform ? Math.max(bannerMs, PLATFORM_BANNER_MS) : bannerMs);
-    const banner = { found: !!(buttons.accept || buttons.reject), accept: !!buttons.accept, reject: !!buttons.reject, platform };
+    const found = !!(buttons.accept || buttons.reject);
+    const notice = !found && (await hasCookieNotice(page));
+    const banner = { found, accept: !!buttons.accept, reject: !!buttons.reject, platform, notice };
     if (click) {
       const button = buttons[click];
       const bannerTookMs = Date.now() - lookedFrom;

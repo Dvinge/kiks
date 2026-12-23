@@ -64,7 +64,7 @@ const cookies = (run) => run?.cookies.map((c) => c.name).sort();
 describe('scan fixtures', { timeout: 60_000 }, () => {
   it.concurrent('clean: no banner, nothing stored', async () => {
     const r = await scanFixture('clean.html');
-    expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: null });
+    expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: null, notice: false });
     expect(r.runs).toEqual({ before: { cookies: [], storage: [], requests: [] }, reject: null, accept: null });
     expect(grade(r).grade).toBe('A');
   });
@@ -82,7 +82,7 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
 
   it.concurrent('banner-good: Danish buttons, nothing until Accept', async () => {
     const r = await scanFixture('banner-good.html');
-    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
     expect(cookies(r.runs.before)).toEqual([]);
     expect(cookies(r.runs.reject)).toEqual(['consent']);
     expect(cookies(r.runs.accept)).toEqual(['_ga', 'consent']);
@@ -92,7 +92,7 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
 
   it.concurrent('banner-accents: "Acceptér" and "Afvis" are found, all three visits run', async () => {
     const r = await scanFixture('banner-accents.html');
-    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
     expect(cookies(r.runs.before)).toEqual([]);
     expect(cookies(r.runs.reject)).toEqual(['consent']);
     expect(cookies(r.runs.accept)).toEqual(['_ga', 'consent']);
@@ -111,7 +111,7 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
 
   it.concurrent('reject-broken: platform button ids, _ga stays after Reject', async () => {
     const r = await scanFixture('reject-broken.html');
-    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
     expect(cookies(r.runs.before)).toEqual(['_ga']);
     expect(cookies(r.runs.reject)).toEqual(['_ga', 'consent']);
     expect(grade(r).grade).toBe('F');
@@ -119,7 +119,7 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
 
   it.concurrent('accept-only: banner in an iframe, no Reject, so reject is not tested', async () => {
     const r = await scanFixture('accept-only.html');
-    expect(r.banner).toEqual({ found: true, accept: true, reject: false, platform: null });
+    expect(r.banner).toEqual({ found: true, accept: true, reject: false, platform: null, notice: false });
     expect(cookies(r.runs.before)).toEqual([]);
     expect(r.runs.reject).toBeNull();
     expect(cookies(r.runs.accept)).toEqual(['_ga', 'consent']);
@@ -128,7 +128,7 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
 
   it.concurrent('banner-late: a banner that appears 3 s after load is still found and clicked', async () => {
     const r = await scanFixture('banner-late.html');
-    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
     expect(cookies(r.runs.reject)).toEqual(['consent']);
     expect(cookies(r.runs.accept)).toEqual(['consent']);
     expect(grade(r).grade).toBe('A');
@@ -144,7 +144,7 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
 
   it.concurrent('banner-returns: the choice was not saved, so both visits are "not tested"', async () => {
     const r = await scanFixture('banner-returns.html');
-    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
     expect(r.runs.reject).toBeNull();
     expect(r.runs.accept).toBeNull();
     const g = grade(r);
@@ -155,20 +155,46 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
 
   it.concurrent('platform-no-buttons: a consent tool loaded, so never "none needed"', async () => {
     const r = await scanFixture('platform-no-buttons.html');
-    expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: 'Cookiebot' });
+    expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: 'Cookiebot', notice: false });
     expect(grade(r).lines[0]).toBe('a consent tool loaded (Cookiebot), but kiks could not find its buttons');
+  });
+
+  it.concurrent('banner-ja-nej: "Ja til cookies" and "Nej til cookies" are found, all three visits run', async () => {
+    const r = await scanFixture('banner-ja-nej.html');
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
+    expect(cookies(r.runs.before)).toEqual([]);
+    expect(cookies(r.runs.reject)).toEqual(['consent']);
+    expect(cookies(r.runs.accept)).toEqual(['consent', 'nmstat']);
+    expect(grade(r).grade).toBe('A');
+    expect(grade(r).lines).toContain('after Accept: sets 1 tracking cookie');
+  });
+
+  it.concurrent.each(['bar', 'dialog', 'named', 'shadow', 'frame'])(
+    'notice-unread: a cookie notice with unknown buttons (%s) is never "none needed"',
+    async (kind) => {
+      const r = await scanFixture(`notice-unread.html?${kind}`);
+      expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: null, notice: true });
+      expect(grade(r).grade).toBe('A');
+      expect(grade(r).lines[0]).toBe('a cookie notice seems to be there, but kiks could not find its buttons');
+    },
+  );
+
+  it.concurrent('no-notice: cookie links, a settings button, menus and hidden notices are not a cookie notice', async () => {
+    const r = await scanFixture('no-notice.html');
+    expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: null, notice: false });
+    expect(grade(r).lines[0]).toBe('no banner found, and none needed');
   });
 
   it.concurrent('banner-script: a request the page cancels is normal and causes no second try', async () => {
     const r = await scanFixture('banner-script.html');
-    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
     expect(grade(r).grade).toBe('D');
     expect(loads.get('')).toBe(5); // before, and reject and accept with a reload each
   });
 
   it.concurrent('banner-script: a broken connection on the first visit is tried again, with the same grade', async () => {
     const r = await scanFixture('banner-script.html?break=1');
-    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null });
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
     expect(grade(r).grade).toBe('D');
     expect(loads.get('?break=1')).toBe(6);
   });

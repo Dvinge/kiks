@@ -30,6 +30,9 @@ export const TRACKERS = [
   { provider: 'Meta', category: 'advertising', host: 'facebook.com', path: /^\/tr/ },
   // Matomo is often self-hosted, so only its cookie names identify it.
   { provider: 'Matomo', category: 'analytics', name: /^_pk_(id|ses|cvar|ref)(\..+)?$/ },
+  { provider: 'Siteimprove', category: 'analytics', name: /^(nmstat|siteimproveses)$/ },
+  { provider: 'Siteimprove', category: 'analytics', host: 'siteimproveanalytics.com' },
+  { provider: 'Siteimprove', category: 'analytics', host: 'siteimproveanalytics.io' },
   { provider: 'Hotjar', category: 'analytics', name: /^_hj/ },
   { provider: 'Hotjar', category: 'analytics', host: 'hotjar.com' },
   { provider: 'Hotjar', category: 'analytics', host: 'hotjar.io' },

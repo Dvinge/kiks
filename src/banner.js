@@ -1,4 +1,5 @@
-// Finds the Accept and Reject buttons of a cookie banner on a loaded page.
+// Finds the Accept and Reject buttons of a cookie banner on a loaded page, or a cookie notice without such buttons.
+/* global document, getComputedStyle, innerHeight, innerWidth, Element, HTMLElement, ShadowRoot */
 
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {import('playwright').Frame} Frame */
@@ -7,9 +8,9 @@
 // Button or link text (accessible name, whole text), English and Danish.
 // "Acceptér" is written with a precomposed é or with e + a combining accent (U+0301); both match.
 export const ACCEPT_TEXT =
-  /^(accept|allow|accept(e|é|e\u0301)r|tillad|godkend)( all| alle)?( cookies)?$|^(ok|okay|i agree|jeg accept(e|é|e\u0301)rer|ja tak)$/i;
+  /^(accept|allow|accept(e|é|e\u0301)r|tillad|godkend)( all| alle)?( cookies)?$|^(ok|okay|i agree|jeg accept(e|é|e\u0301)rer|ja tak)$|^(ja( tak)? til|yes to)( alle| all)? cookies$/i;
 export const REJECT_TEXT =
-  /^(reject|decline|deny|refuse|afvis)( all| alle)?( cookies)?$|^(kun nødvendige|only necessary|necessary only)( cookies)?$|^nej tak$/i;
+  /^(reject|decline|deny|refuse|afvis)( all| alle)?( cookies)?$|^(kun nødvendige|only necessary|necessary only)( cookies)?$|^nej tak$|^(nej( tak)? til|no to)( alle| all)? cookies$/i;
 
 // Buttons of common consent platforms, for when the text is something else ("Ja tak", "Nej tak").
 const ACCEPT_CSS = [
@@ -63,4 +64,90 @@ export async function findBanner(page) {
     reject ??= await find(frame, REJECT_CSS, REJECT_TEXT);
   }
   return { accept, reject };
+}
+
+// What a visitor would call a button: real ones, and links that look or act like one.
+const BUTTON_CSS =
+  'button, [role="button"], input[type="button"], input[type="submit"], ' +
+  'a[class*="btn" i], a[class*="button" i], a[href="#"], a[href^="javascript:" i], a:not([href])';
+
+// Elements that can be a notice wherever they are on the page. Fixed and sticky ones can be too.
+const NOTICE_CSS =
+  'dialog, [role="dialog"], [role="alertdialog"], [aria-modal="true"], ' +
+  '[id*="cookie" i], [class*="cookie" i], [id*="consent" i], [class*="consent" i]';
+
+/**
+ * Whether the page shows something that looks like a cookie notice: a visible bar, dialog or element named after cookies
+ * or consent, that mentions cookies and holds a button. For when findBanner found nothing.
+ * @param {Page} page
+ */
+export async function hasCookieNotice(page) {
+  for (const frame of page.frames()) {
+    // A frame can go away while we look; then it shows no notice.
+    if (await frameHasNotice(frame).catch(() => false)) return true;
+  }
+  return false;
+}
+
+/** @param {Frame} frame */
+async function frameHasNotice(frame) {
+  // A notice in an iframe: the bar or dialog is the iframe itself or something around it.
+  let framed = false;
+  if (frame.parentFrame()) {
+    const iframe = await frame.frameElement();
+    if (!(await iframe.isVisible())) return false;
+    framed = await iframe.evaluate((node, css) => {
+      for (let el = /** @type {Element | null} */ (node); el && el !== document.body; el = el.parentElement) {
+        if (el.matches(css) || /fixed|sticky/.test(getComputedStyle(el).position)) return true;
+      }
+      return false;
+    }, NOTICE_CSS);
+  }
+  return frame
+    .locator(`a, ${BUTTON_CSS}`)
+    .filter({ visible: true })
+    .evaluateAll(
+      (controls, { buttonCss, noticeCss, framed }) => {
+        const wordCount = (/** @type {string} */ text) => text.match(/\p{L}{2,}/gu)?.length ?? 0;
+        // innerText leaves out hidden text, and also what is in a shadow root
+        const textOf = (/** @type {Element} */ el) =>
+          [el, ...(el.shadowRoot?.children ?? [])]
+            .map((e) => (e instanceof HTMLElement && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? e.innerText : ''))
+            .join(' ');
+
+        /** @type {Map<Element, { words: number, button: boolean }>} */
+        const around = new Map(); // element -> the words in its links and buttons, and whether it holds a button in view
+        for (const control of controls) {
+          const words = wordCount(textOf(control));
+          const box = control.getBoundingClientRect();
+          const inView = box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth;
+          const button = control.matches(buttonCss);
+          let fixed = false;
+          /** @type {Node | null} */
+          let node = control;
+          while ((node = node instanceof ShadowRoot ? node.host : node.parentNode)) {
+            if (!(node instanceof Element)) continue;
+            fixed ||= getComputedStyle(node).position === 'fixed';
+            const seen = around.get(node) ?? { words: 0, button: false };
+            // a fixed bar outside the window can't be scrolled to, so nobody sees it
+            around.set(node, { words: seen.words + words, button: seen.button || (button && (inView || !fixed)) });
+          }
+        }
+
+        return [...around].some(([el, { words, button }]) => {
+          if (!button || el === document.documentElement) return false;
+          if (el.querySelector('main, [role="main"]')) return false; // the page itself
+          if (el === document.body) {
+            if (!framed) return false;
+          } else if (!el.matches(noticeCss)) {
+            if (!/fixed|sticky/.test(getComputedStyle(el).position)) return false;
+            if (el.querySelector('nav, [role="navigation"]')) return false; // a site menu; consent dialogs have tabs in one too
+          }
+          const text = textOf(el);
+          // Text besides the links and buttons, so a lone "Cookies" link or "Cookie settings" button is no notice.
+          return /cookie/i.test(text) && wordCount(text) > words;
+        });
+      },
+      { buttonCss: BUTTON_CSS, noticeCss: NOTICE_CSS, framed },
+    );
 }
