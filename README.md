@@ -11,9 +11,9 @@ See what your website stores before a visitor says yes.
 
 kiks is a free, open-source cookie banner and a scanner that checks it. It is being built in the open.
 
-**Status: v0.1.** kiks scans a site and grades it, with a terminal report, `--json` and a share card. The
-[banner](docs/banner.md) exists as a first version, newer than the v0.1.0 release. See the
-[changelog](CHANGELOG.md) for what is in the release and its known limits.
+**Status: v0.2.** You can scan and grade a site, let your AI agent describe its cookies in `cookies.json`, check the
+site against that file with a [GitHub Action](docs/action.md), and use a first version of the [banner](docs/banner.md).
+A React component and a cookie page are still to come. See the [changelog](CHANGELOG.md) for known limits.
 
 ## Use it with an AI agent
 
@@ -34,7 +34,7 @@ To add it to a project for Claude Code, run this in the project's folder:
 
 ```sh
 mkdir -p .claude/skills/kiks
-curl -fsSL https://raw.githubusercontent.com/Dvinge/kiks/main/skills/kiks/SKILL.md -o .claude/skills/kiks/SKILL.md
+curl -fsSL https://raw.githubusercontent.com/Dvinge/kiks/v0.2.0/skills/kiks/SKILL.md -o .claude/skills/kiks/SKILL.md
 ```
 
 Then say "set up kiks on this site". Any other agent that can run commands can use it too: ask it to read
@@ -62,7 +62,7 @@ npx playwright install chromium   # once: the browser kiks scans with
 npx github:Dvinge/kiks scan example.com
 ```
 
-To pin a release, add the tag: `npx github:Dvinge/kiks#v0.1.0 scan example.com`.
+To pin a release, add the tag: `npx github:Dvinge/kiks#v0.2.0 scan example.com`.
 
 A real run against one of the test pages in this repo, which sets a Google Analytics cookie before anyone clicks:
 
@@ -132,18 +132,28 @@ report says "not tested" for that visit. Banners often appear late, so kiks keep
 for 4 more seconds, and for up to 10 seconds when a consent platform's script loaded. If a consent platform loaded or
 a cookie notice seems to be on the page, but kiks finds no buttons, the report says so instead of "no banner".
 
-## What it will do
+## What it does
 
-- **Scan.** `npx kiks scan <url>` opens the site three times: before any choice, after "Reject" and after "Accept". It
-  lists every cookie, every item in browser storage and every other site the page calls, then gives a grade and an
-  image you can share. [How the grade works](docs/grading.md).
-- **Describe.** One `cookies.json` in your repo says what each cookie is for, who sets it and how long it lives. The
-  banner and your cookie page are built from that file, so they can't drift apart.
+kiks measures, with no AI and no key. Your agent, or you, identifies what was found. `cookies.json` is the handover
+between the two.
+
+Here today:
+
+- **Scan.** `npx github:Dvinge/kiks scan <url>` opens the site three times: before any choice, after "Reject" and after
+  "Accept". It lists every cookie, every item in browser storage and every other site the page calls, then gives a grade
+  and an image you can share. [How the grade works](docs/grading.md).
+- **Describe.** One `cookies.json` in your repo says what each cookie is for, who sets it and how long it lives. Your
+  agent writes it with the [skill](#use-it-with-an-ai-agent), or you write it by hand.
   [The cookies.json format](docs/cookies-json.md); check yours with `npx github:Dvinge/kiks validate`.
-- **Ask.** A small banner where rejecting is as easy as accepting and nothing flashes on load. The web component is
-  [here as a first version](docs/banner.md); a React component is still to come.
+- **Ask.** A small banner, built from `cookies.json`, where rejecting is as easy as accepting and nothing flashes on
+  load. [The web component](docs/banner.md) is a first version.
 - **Keep it true.** A GitHub Action scans your site every month. The job fails when the grade is D or F, or when
   something is on the site that `cookies.json` does not list. [Set up the Action](docs/action.md).
+
+Still to come:
+
+- **A React component** for the banner.
+- **A cookie page** built from the same `cookies.json`, so the page and the banner can't drift apart.
 
 kiks reports what it measured. It is not legal advice.
 

@@ -23,8 +23,7 @@ jobs:
           declared: cookies.json # optional
 ```
 
-The tag you write is the version of kiks that scans your site. The Action is not in v0.1.0. Until
-[v0.2.0 is released](https://github.com/Dvinge/kiks/releases), write `Dvinge/kiks@main` to try it.
+The tag you write is the version of kiks that scans your site.
 
 | Input | |
 | --- | --- |

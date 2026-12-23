@@ -2,7 +2,17 @@
 
 All notable changes to kiks are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.2.0 - 2026-12-23
+
+kiks now works together with your AI agent. The scan says who set each cookie, a skill tells the agent how to find out
+what each one is for, `cookies.json` holds the answers, and `kiks validate` and `scan --declared` check them. kiks itself
+still uses no AI and needs no key. This release also has a GitHub Action, a first version of the banner, and fixes that
+change the result for some real sites: see "Changed" below for which grades can differ from 0.1.0.
+
+```sh
+npx playwright install chromium
+npx github:Dvinge/kiks#v0.2.0 scan example.com --card card.png
+```
 
 ### Added
 
@@ -35,7 +45,6 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 - kiks reloaded the page right after clicking Accept or Reject, which could cancel the request that saves the choice.
   The report then described a visit without a choice. kiks now waits for the choice to be saved, and says "not tested"
   when the banner is back after the reload. See [docs/grading.md](docs/grading.md#when-the-choice-was-not-saved).
-
 - Facebook's login SDK no longer counts as tracking. Only the Meta Pixel does (`fbevents.js` and `/signals/` on
   `connect.facebook.net`, `facebook.com/tr`, the cookies `_fbp` and `_fbc`), so a site that only offers Facebook login can
   get a better grade.
@@ -52,8 +61,26 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Changed
 
+- Some sites get a different grade than with 0.1.0, although the site is the same:
+  - Better: a site that loads Facebook's SDK only for login, with no Meta Pixel.
+  - Lower: a site that has Matomo's cookies, or Siteimprove's cookies or requests, before a choice or after Reject.
+  - D instead of F: a site that sets tracking before a choice and has a cookie notice whose buttons kiks could not find.
+  - Better or lower: a site where kiks now finds the buttons, or now waits for the choice to be saved, so the visits after
+    Reject and Accept show what really happens.
+  - No grade (exit code `2`) instead of a wrong one: a page that did not load fully because the connection broke.
 - Request URLs in `--json` no longer include the query string, which can carry visitor ids. A host called twice with
   only a different query is listed once.
+
+### Known limits
+
+- One page per scan: kiks opens the URL you give it and does not follow links or log in.
+- Banner buttons are found by their English or Danish text, or by the button ids of common consent platforms.
+- Only the first layer of a banner is used. "Settings" or "Customise" panels are not opened, so a banner without a
+  Reject button on its first layer is graded as having none.
+- The list of known trackers is short. Anything not on it shows up as "unknown" and does not change the grade.
+- The skill has been tested on one small [test shop](test/agent/README.md), with Claude Code. Read what your agent writes
+  before you use it.
+- The banner is a first version, tested in Chromium only. There is no React component and no cookie page yet.
 
 ## 0.1.0 - 2026-12-21
 
