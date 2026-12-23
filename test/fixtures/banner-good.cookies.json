@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "name": "consent",
+      "kind": "cookie",
+      "category": "essential",
+      "provider": "This site",
+      "lifetime": "1 hour",
+      "purpose": { "en": "Remembers your cookie choice." }
+    },
+    {
+      "name": "_ga",
+      "kind": "cookie",
+      "category": "analytics",
+      "provider": "Google Analytics",
+      "lifetime": "1 hour",
+      "purpose": { "en": "Tells visits apart so we can count visitors." }
+    }
+  ]
+}

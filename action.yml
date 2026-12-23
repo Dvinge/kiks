@@ -1,0 +1,58 @@
+name: kiks
+description: Scan a website for cookies before and after a visitor clicks its banner, and check them against cookies.json.
+author: Kasper Dvinge
+
+inputs:
+  url:
+    description: The page to scan.
+    required: true
+  declared:
+    description: Path to your cookies.json. The job then also fails on undeclared and early items.
+  card:
+    description: Where to write the share card (a 1200x630 PNG). It is uploaded as an artifact with the same file name.
+    default: kiks-card.png
+
+outputs:
+  grade:
+    description: The grade, A to F. Empty when the scan could not run.
+    value: ${{ steps.scan.outputs.grade }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install kiks and Chromium
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        npm ci --omit=dev --no-audit --no-fund
+        npx playwright install --with-deps chromium
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env: # not put into the script itself, so an input can't run as code
+        URL: ${{ inputs.url }}
+        DECLARED: ${{ inputs.declared }}
+        CARD: ${{ inputs.card }}
+      run: |
+        code=0
+        report=$(node "$GITHUB_ACTION_PATH/bin/kiks.js" scan "$URL" --card "$CARD" ${DECLARED:+--declared "$DECLARED"} 2>&1) || code=$?
+        grade=$(sed -n 's/^Grade \([A-F]\)$/\1/p' <<< "$report" | head -n 1)
+        echo "grade=$grade" >> "$GITHUB_OUTPUT"
+        {
+          echo "## kiks: ${grade:+grade }${grade:-the scan could not run}"
+          echo
+          sed 's/^/    /' <<< "$report" # indented, so nothing a site stores can end the code block
+          echo
+          if grep -qE '^  [1-9][0-9]* (undeclared|early) ' <<< "$report"; then
+            echo "To fix this, run your AI agent with the [kiks skill](https://github.com/Dvinge/kiks/blob/main/skills/kiks/SKILL.md), or add the undeclared items to \`$DECLARED\` by hand. [What undeclared and early mean](https://github.com/Dvinge/kiks/blob/main/docs/cookies-json.md#compare-it-with-your-site)."
+          fi
+        } | tee -a "$GITHUB_STEP_SUMMARY"
+        exit "$code"
+
+    - name: Upload the card
+      if: ${{ !cancelled() && steps.scan.outputs.grade != '' }}
+      uses: actions/upload-artifact@v7
+      with:
+        path: ${{ inputs.card }}
+        archive: false

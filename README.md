@@ -140,8 +140,8 @@ a cookie notice seems to be on the page, but kiks finds no buttons, the report s
   [The cookies.json format](docs/cookies-json.md); check yours with `npx github:Dvinge/kiks validate`.
 - **Ask.** A small banner, as a web component and a React component, where rejecting is as easy as accepting and
   nothing flashes on load.
-- **Keep it true.** A GitHub Action runs the scan every month. When something new turns up, it opens a pull request
-  with a description of the new cookie for you to check.
+- **Keep it true.** A GitHub Action scans your site every month. The job fails when the grade is D or F, or when
+  something is on the site that `cookies.json` does not list. [Set up the Action](docs/action.md).
 
 kiks reports what it measured. It is not legal advice.
 

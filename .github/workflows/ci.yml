@@ -25,3 +25,37 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+
+  # The GitHub Action in action.yml, on two pages from test/fixtures
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Serve the test pages
+        run: |
+          python3 -m http.server 8765 --directory test/fixtures > /dev/null 2>&1 &
+          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:8765/banner-good.html
+      - name: Everything declared
+        id: good
+        uses: ./
+        with:
+          url: http://127.0.0.1:8765/banner-good.html
+          declared: test/fixtures/banner-good.cookies.json
+      - name: Undeclared items (this step must fail)
+        id: undeclared
+        continue-on-error: true
+        uses: ./
+        with:
+          url: http://127.0.0.1:8765/declared.html
+          declared: test/fixtures/banner-good.cookies.json
+          card: undeclared.png
+      - name: Check both results
+        env:
+          GOOD: ${{ steps.good.outcome }} ${{ steps.good.outputs.grade }}
+          UNDECLARED: ${{ steps.undeclared.outcome }} ${{ steps.undeclared.outputs.grade }}
+        run: |
+          echo "good: $GOOD, undeclared: $UNDECLARED"
+          test "$GOOD" = "success A"
+          test "$UNDECLARED" = "failure A"
+          test -s kiks-card.png
+          test -s undeclared.png

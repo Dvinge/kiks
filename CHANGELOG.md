@@ -6,6 +6,9 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Added
 
+- A GitHub Action that scans your site on a schedule and checks it against `cookies.json`. The report is in the job
+  summary and the share card is an artifact. The job fails on grade D or F, and on undeclared or early items. See
+  [docs/action.md](docs/action.md).
 - A skill for Claude Code and other AI agents that can run commands, [skills/kiks/SKILL.md](skills/kiks/SKILL.md): it
   scans a site, works out what each undeclared cookie is from your code and the vendor's documentation, and writes
   `cookies.json`. What it finds no evidence for stays undeclared and is listed. See
