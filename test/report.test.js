@@ -77,6 +77,15 @@ describe('report', () => {
     expect(report(many, grade(many))).toContain('8 unknown: a, b, c, d, e, f and 2 more');
   });
 
+  it('lists tracking cookies before tracking hosts, each by name, whatever order they were found in', () => {
+    const cookies = ['nmstat', '_ga', 'z', 'a'].map((name) => ({ name, domain: 'example.com', thirdParty: false, expires: null }));
+    const requests = ['https://www.facebook.com/tr', 'https://plausible.io/x', 'https://bat.bing.com/x', 'https://cdn.example/x'].map((url) => ({ url }));
+    const r = { ...clean, runs: { ...clean.runs, before: { ...empty, cookies, requests } } };
+    const out = report(r, grade(r));
+    expect(out).toContain('4 tracking: _ga, nmstat, bat.bing.com, www.facebook.com\n');
+    expect(out).toContain('4 unknown: a, z, cdn.example, plausible.io\n');
+  });
+
   it('uses colour only when asked', () => {
     expect(report(gaBefore, grade(gaBefore))).not.toContain('\x1b[');
     expect(report(gaBefore, grade(gaBefore), { color: true })).toContain('\x1b[1;31mD\x1b[0m');

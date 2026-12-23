@@ -47,6 +47,8 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 - Buttons such as "Ja til cookies", "Nej tak til cookies" and "Yes to cookies" are now found as Accept and Reject.
 - Siteimprove's cookies (`nmstat`, `siteimproveses`) and requests now count as analytics. A site that has them before a
   choice or after Reject can get a lower grade than before.
+- The share card could cut off the tracker behind the grade when a site calls many other sites. The card and the terminal
+  report now list trackers first, then the rest, by name.
 
 ### Changed
 

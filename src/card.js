@@ -37,7 +37,7 @@ function sentence(lines) {
 
 /**
  * The card as one self-contained HTML page (font embedded, no network). Shows only what the scan measured:
- * the first visit's cookies, the other sites it called and its browser storage, before any click.
+ * the first visit's cookies, the other sites it called and its browser storage, before any click, trackers first.
  * Plate: A and B on cobalt (exit code 0, nothing stored before consent); C, D and F on a dark plate with an amber figure.
  * @param {ScanResult} result
  * @param {Graded} graded
@@ -45,11 +45,13 @@ function sentence(lines) {
  */
 export function cardHtml(result, graded) {
   const host = new URL(result.url).host;
-  const before = result.runs.before;
+  /** @param {import('./grade.js').Item['kind']} kind */
+  const names = (kind) => graded.items.before.filter((i) => i.kind === kind).map((i) => i.name);
+  /** @type {[string, string[]][]} */
   const rows = [
-    ['Cookies', [...new Set(before.cookies.map((c) => c.name))]],
-    ['Other sites called', [...new Set(before.requests.map((r) => new URL(r.url).hostname))]],
-    ['Browser storage', [...new Set(before.storage.map((s) => s.key))]],
+    ['Cookies', names('cookie')],
+    ['Other sites called', names('request')],
+    ['Browser storage', names('storage')],
   ];
   const good = graded.grade === 'A' || graded.grade === 'B';
   // A mono glyph is 0.6em wide; fit the host in the 780px column, no larger than 76px.
@@ -107,7 +109,7 @@ h1 { font-weight: 800; font-size: ${hostSize}px; line-height: 0.98; letter-spaci
     <p class="sentence">${esc(sentence(graded.lines))}</p>
     <table class="board">
       <tr><th colspan="3">Measured before any click</th></tr>
-${rows.map(([label, names]) => `      <tr><td class="label">${label}</td><td class="count">${names.length}</td><td class="names">${esc(list(/** @type {string[]} */ (names)))}</td></tr>`).join('\n')}
+${rows.map(([label, found]) => `      <tr><td class="label">${label}</td><td class="count">${found.length}</td><td class="names">${esc(list(found))}</td></tr>`).join('\n')}
     </table>
   </div>
   <div class="plate${good ? ' good' : ''}">

@@ -18,7 +18,20 @@ import { matchName, matchRequest } from './trackers.js';
 
 /** @typedef {'A' | 'B' | 'C' | 'D' | 'F'} Grade */
 
+/** Cookies and storage weigh more in the grade than requests, so they come first. @type {Item['kind'][]} */
+const KIND_ORDER = ['cookie', 'storage', 'request'];
+
 /**
+ * Tracking items first, so the ones behind the grade stay visible when a list is cut; then by kind and name.
+ * @param {Item} a @param {Item} b
+ */
+const byWeight = (a, b) =>
+  Number(b.tracking) - Number(a.tracking) ||
+  KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
+  a.name.localeCompare(b.name, 'en');
+
+/**
+ * What one visit left behind, in the order the report and the card list it.
  * @param {Run} run
  * @returns {Item[]}
  */
@@ -33,7 +46,7 @@ function classify(run) {
   for (const c of run.cookies) add('cookie', c.name, matchName(c.name, c.domain));
   for (const s of run.storage) add('storage', s.key, matchName(s.key, undefined));
   for (const r of run.requests) add('request', new URL(r.url).hostname, matchRequest(r.url));
-  return [...items.values()];
+  return [...items.values()].sort(byWeight);
 }
 
 /** @param {number} n @param {string} word */

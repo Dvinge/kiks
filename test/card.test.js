@@ -52,4 +52,13 @@ describe('cardHtml', () => {
     expect(html).not.toContain('<img src=x>');
     expect(html).toContain('&#60;img src=x&#62;, b, c, d and 2 more');
   });
+
+  it('names the tracker first, so a long list never cuts it', () => {
+    const hosts = 'lkjihgfedcb'.split('').map((h) => `${h}.example`);
+    const urls = [...hosts.map((h) => `https://${h}/x.js`), 'https://www.facebook.com/tr'];
+    const r = { ...gaBefore, runs: { before: { ...empty, requests: urls.map((url) => ({ url })) }, reject: empty, accept: empty } };
+    const graded = grade(r);
+    expect(graded.grade).toBe('C');
+    expect(text(cardHtml(r, graded))).toContain('Other sites called 12 www.facebook.com, b.example, c.example, d.example and 8 more');
+  });
 });

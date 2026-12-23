@@ -106,8 +106,8 @@ you can check them, but never lower the grade.
 
 `--card card.png` writes a 1200x630 picture of the scan, ready for a post or a Slack thread; `--card card.html` writes
 the same card as one self-contained HTML file. It shows what the first visit measured before any click: the cookies,
-the other sites called and the browser storage, with their names. A and B sit on a blue plate, C, D and F on a dark
-plate with an amber letter.
+the other sites called and the browser storage, with their names, known trackers first. A and B sit on a blue plate,
+C, D and F on a dark plate with an amber letter.
 
 ```sh
 npx github:Dvinge/kiks scan guldgris.dk --card card.png
