@@ -1,0 +1,138 @@
+# The banner
+
+`<kiks-banner>` asks your visitors for consent, one category at a time, from your [`cookies.json`](cookies-json.md). It is
+one JavaScript file, under 5 KB gzipped, with no dependencies and no build step. This is a first version.
+
+![The banner: a dark bar with "We would like to use cookies for statistics and marketing. Is that okay?", and the buttons Reject all, Accept all and Choose](img/banner.png)
+
+## Add it to your site
+
+1. Copy [`banner/kiks-banner.js`](../banner/kiks-banner.js) and your `cookies.json` to the folder your site is served
+   from.
+2. Put this in every page:
+
+```html
+<head>
+  <script>
+    try { if (JSON.parse(localStorage.getItem("kiks-consent")).v >= 1) document.documentElement.dataset.kiksConsent = ""; } catch {}
+  </script>
+  <script type="module" src="/kiks-banner.js"></script>
+</head>
+<body>
+  <kiks-banner src="/cookies.json" lang="en"></kiks-banner>
+```
+
+Place `<kiks-banner>` first in `<body>`. It shows at the bottom of the window wherever you put it, and keyboard and screen
+reader users then reach it first.
+
+3. [Load your scripts only after a yes](#load-a-script-only-after-a-yes). The banner saves the answer; it does not
+   block anything by itself.
+4. Add `kiks-consent` to `cookies.json` as an `essential` `localStorage` item, as in the
+   [example](cookies-json.md). That is where the choice is stored.
+5. Check it: `npx github:Dvinge/kiks scan your-site.example --declared cookies.json`.
+
+You can also load the file from a pinned version on jsDelivr:
+`https://cdn.jsdelivr.net/gh/Dvinge/kiks@v0.2.0/banner/kiks-banner.js`. It works once
+[v0.2.0 is released](https://github.com/Dvinge/kiks/releases). Your visitors' browsers then call jsDelivr before they have
+chosen anything; with a copy on your own site they don't.
+
+### What the head snippet does
+
+It puts `data-kiks-consent` on `<html>` before the page is painted when the visitor has already chosen, so your own CSS can
+use it from the first paint. The banner keeps the attribute up to date after that. The banner itself never flashes, with or
+without the snippet: it draws nothing until it has checked for a saved choice.
+
+## What visitors see
+
+- A bar at the bottom. The rest of the page still works.
+- **Reject all** and **Accept all**, two buttons that look the same.
+- **Choose** opens a list with a checkbox for each category and the names of its items. Nothing is ticked beforehand.
+
+![The banner after Choose: checkboxes for Statistics and Marketing with their cookie names, and the buttons Reject all, Accept all and Save](img/banner-choose.png)
+
+Only categories with at least one item in `cookies.json` are shown. If everything in the file is `essential`, the
+banner shows nothing, because there is nothing to ask about.
+
+| Attribute | |
+| --- | --- |
+| `src` | Where your `cookies.json` is. Required. If it can't be read, the banner stays away, nothing gets a yes, and the browser console says why. |
+| `lang` | `en` or `da`. Without it, the banner uses the `lang` of the page. Any other language gets English. |
+| `version` | The consent version, `1` if left out. See [Ask again](#ask-again). |
+
+## Load a script only after a yes
+
+```html
+<script type="module">
+  import { hasConsent } from "/kiks-banner.js";
+
+  let started = false;
+  function start() {
+    if (started || !hasConsent("analytics")) return;
+    started = true;
+    const script = document.createElement("script");
+    script.src = "https://analytics.example/script.js";
+    document.head.append(script);
+  }
+
+  start(); // said yes on an earlier visit
+  document.addEventListener("kiks:consent-changed", start); // says yes now
+</script>
+```
+
+The categories are the ones in `cookies.json`: `preferences`, `analytics`, `replay` and `marketing`.
+
+| From `kiks-banner.js` | |
+| --- | --- |
+| `hasConsent(category)` | `true` after a yes to that category. Always `true` for `essential`. |
+| `getConsent()` | The whole choice, such as `{ analytics: true, marketing: false }`, or `null` when there is none. |
+| `setConsent(categories)` | Saves a choice, for when you build your own form. |
+| `reset()` | Forgets the choice. The banner asks again. |
+
+`kiks:consent-changed` fires on `document` after every choice, with the categories in `event.detail` (`null` after
+`reset()`).
+
+## Let visitors change their mind
+
+Put a button on every page, for example in the footer:
+
+```html
+<button type="button" onclick="document.querySelector('kiks-banner').open()">Cookie settings</button>
+```
+
+When a yes becomes a no, scripts that already run keep running, and cookies they set stay. Delete those cookies and reload
+the page in your `kiks:consent-changed` listener.
+
+## Ask again
+
+When you add something that needs consent, raise the version in three places: the `version` attribute
+(`<kiks-banner version="2" …>`), the number in the head snippet (`v >= 2`), and `version` in `cookies.json`. Visitors who
+chose under a lower version are asked again, and `hasConsent()` is `false` until they answer. The attribute is the one that
+decides.
+
+## Colours and font
+
+Set these on `kiks-banner` or on `:root`:
+
+```css
+kiks-banner {
+  --kiks-bg: #ffffff;
+  --kiks-fg: #1a1a1a;
+  --kiks-accent: #0a5c36;
+  --kiks-radius: 0;
+  --kiks-font: Georgia, serif;
+}
+```
+
+| Variable | What it colours | Default |
+| --- | --- | --- |
+| `--kiks-bg` | The bar, and the text on the buttons | `#17181c` |
+| `--kiks-fg` | The text, and the ring around what has keyboard focus | `#f4f2ec` |
+| `--kiks-accent` | The buttons and ticked checkboxes | `#f4f2ec` |
+| `--kiks-radius` | The corners of the buttons | `6px` |
+| `--kiks-font` | The font | `system-ui, sans-serif` |
+
+Pick a `--kiks-accent` that stands out clearly from `--kiks-bg`: the button text has the colour of the bar. Reject and
+Accept always share their look.
+
+While the bar is open, the banner sets `padding-bottom` and `scroll-padding-bottom` on `<html>`, so it never hides the end
+of the page or the element that has keyboard focus.

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "name": "kiks-consent",
+      "kind": "localStorage",
+      "category": "essential",
+      "provider": "This site",
+      "lifetime": "until cleared",
+      "purpose": {
+        "en": "Remembers your cookie choice."
+      }
+    },
+    {
+      "name": "_ga",
+      "kind": "cookie",
+      "category": "analytics",
+      "provider": "Google Analytics",
+      "lifetime": "2 years",
+      "purpose": {
+        "en": "Tells visits apart so we can count visitors."
+      }
+    },
+    {
+      "name": "_ga_*",
+      "kind": "cookie",
+      "category": "analytics",
+      "provider": "Google Analytics",
+      "lifetime": "2 years",
+      "purpose": {
+        "en": "Keeps track of the current visit."
+      }
+    },
+    {
+      "name": "_fbp",
+      "kind": "cookie",
+      "category": "marketing",
+      "provider": "Meta",
+      "lifetime": "3 months",
+      "purpose": {
+        "en": "Recognises the browser for ads."
+      }
+    }
+  ]
+}

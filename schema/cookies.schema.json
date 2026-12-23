@@ -9,7 +9,7 @@
   "properties": {
     "$schema": { "type": "string" },
     "version": {
-      "description": "Consent version. Raise it when you add a cookie that needs consent, and the banner asks visitors again.",
+      "description": "Consent version. Raise it when you add a cookie that needs consent, together with the banner's version attribute, and the banner asks visitors again.",
       "type": "integer",
       "minimum": 1
     },

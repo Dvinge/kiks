@@ -10,4 +10,5 @@ export default [
       globals: globals.node,
     },
   },
+  { files: ['banner/**'], languageOptions: { globals: globals.browser } },
 ];

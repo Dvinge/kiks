@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "name": "kiks-consent",
+      "kind": "localStorage",
+      "category": "essential",
+      "provider": "This site",
+      "lifetime": "until cleared",
+      "purpose": {
+        "en": "Remembers your cookie choice."
+      }
+    }
+  ]
+}

@@ -23,6 +23,7 @@
     "kiks": "bin/kiks.js"
   },
   "files": [
+    "banner",
     "bin",
     "src",
     "schema",

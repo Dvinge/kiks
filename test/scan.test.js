@@ -43,6 +43,9 @@ beforeAll(async () => {
     if (file === 'set-by.js') {
       return res.writeHead(200, { 'content-type': 'text/javascript' }).end(await readFile(new URL('fixtures/set-by.js', import.meta.url)));
     }
+    if (file === 'kiks-banner.js') {
+      return res.writeHead(200, { 'content-type': 'text/javascript' }).end(await readFile(new URL('../banner/kiks-banner.js', import.meta.url)));
+    }
     if (file === 'pixel.gif') return res.writeHead(200, { 'content-type': 'image/gif' }).end();
     try {
       const html = await readFile(new URL(`fixtures/${file}`, import.meta.url), 'utf8');
@@ -181,6 +184,24 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
 
   it.concurrent('no-notice: cookie links, a settings button, menus and hidden notices are not a cookie notice', async () => {
     const r = await scanFixture('no-notice.html');
+    expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: null, notice: false });
+    expect(grade(r).lines[0]).toBe('no banner found, and none needed');
+  });
+
+  it.concurrent('kiks-banner: the real element gets an A, with _ga only after Accept', async () => {
+    const r = await scanFixture('kiks-banner.html');
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
+    const g = grade(r);
+    expect(g.grade).toBe('A');
+    expect(g.lines[0]).toBe('banner found with Accept and Reject');
+    expect(r.runs.before).toEqual({ cookies: [], storage: [], requests: [] });
+    expect(cookies(r.runs.reject)).toEqual([]);
+    expect(r.runs.reject?.storage).toMatchObject([{ key: 'kiks-consent', area: 'local' }]);
+    expect(cookies(r.runs.accept)).toEqual(['_ga']);
+  });
+
+  it.concurrent('kiks-banner-essential: the element shows nothing, and no banner is needed', async () => {
+    const r = await scanFixture('kiks-banner-essential.html');
     expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: null, notice: false });
     expect(grade(r).lines[0]).toBe('no banner found, and none needed');
   });

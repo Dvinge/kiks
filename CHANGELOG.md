@@ -6,6 +6,9 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Added
 
+- The banner, as a first version: `banner/kiks-banner.js`, one file under 5 KB gzipped with no dependencies. It gives you
+  `<kiks-banner>`, which asks for consent per category from your `cookies.json`, in English and Danish, and functions such
+  as `hasConsent("analytics")` for your scripts. See [docs/banner.md](docs/banner.md).
 - A GitHub Action that scans your site on a schedule and checks it against `cookies.json`. The report is in the job
   summary and the share card is an artifact. The job fails on grade D or F, and on undeclared or early items. See
   [docs/action.md](docs/action.md).

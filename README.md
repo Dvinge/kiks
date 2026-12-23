@@ -11,8 +11,9 @@ See what your website stores before a visitor says yes.
 
 kiks is a free, open-source cookie banner and a scanner that checks it. It is being built in the open.
 
-**Status: v0.1.** kiks scans a site and grades it, with a terminal report, `--json` and a share card. The banner
-itself is still to come. See the [changelog](CHANGELOG.md) for what is in the release and its known limits.
+**Status: v0.1.** kiks scans a site and grades it, with a terminal report, `--json` and a share card. The
+[banner](docs/banner.md) exists as a first version, newer than the v0.1.0 release. See the
+[changelog](CHANGELOG.md) for what is in the release and its known limits.
 
 ## Use it with an AI agent
 
@@ -24,7 +25,8 @@ run commands, "set up kiks on this site":
 3. The agent looks at that script and at your code, and works out that `gmid` comes from the login system.
 4. It writes that down in `cookies.json` in your project: what the cookie is, who sets it and why. You check it and
    approve. If the agent can't find out what a cookie is, it says so instead of guessing.
-5. The cookie banner and cookie page, still to come, will use that file, so you don't write those texts yourself.
+5. The [cookie banner](docs/banner.md) reads that file to know what to ask about. A cookie page built from it is still
+   to come.
 
 When a new cookie shows up later, run it again. The agent only has to explain the new one.
 
@@ -138,8 +140,8 @@ a cookie notice seems to be on the page, but kiks finds no buttons, the report s
 - **Describe.** One `cookies.json` in your repo says what each cookie is for, who sets it and how long it lives. The
   banner and your cookie page are built from that file, so they can't drift apart.
   [The cookies.json format](docs/cookies-json.md); check yours with `npx github:Dvinge/kiks validate`.
-- **Ask.** A small banner, as a web component and a React component, where rejecting is as easy as accepting and
-  nothing flashes on load.
+- **Ask.** A small banner where rejecting is as easy as accepting and nothing flashes on load. The web component is
+  [here as a first version](docs/banner.md); a React component is still to come.
 - **Keep it true.** A GitHub Action scans your site every month. The job fails when the grade is D or F, or when
   something is on the site that `cookies.json` does not list. [Set up the Action](docs/action.md).
 
@@ -147,7 +149,7 @@ kiks reports what it measured. It is not legal advice.
 
 ## Develop
 
-Node.js 20 or newer. No build step: the source in `src/` is what runs.
+Node.js 20 or newer. No build step: the source in `src/` and `banner/` is what runs.
 
 ```sh
 npm install

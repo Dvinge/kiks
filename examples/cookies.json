@@ -3,11 +3,11 @@
   "version": 1,
   "items": [
     {
-      "name": "kiks_consent",
-      "kind": "cookie",
+      "name": "kiks-consent",
+      "kind": "localStorage",
       "category": "essential",
       "provider": "This site",
-      "lifetime": "1 year",
+      "lifetime": "until cleared",
       "purpose": {
         "en": "Remembers your cookie choice so we don't ask again.",
         "da": "Husker dit cookievalg, så vi ikke spørger igen."

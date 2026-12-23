@@ -1,8 +1,8 @@
 # cookies.json
 
 `cookies.json` lives in your repo and lists every cookie and browser storage item your site sets: what it is for, who
-sets it and how long it lives. `kiks scan --declared` compares your site with it. The kiks banner and cookie page will be
-built from it too, so they can't drift apart.
+sets it and how long it lives. `kiks scan --declared` compares your site with it. The [kiks banner](banner.md) reads
+it too, and a cookie page built from it is still to come.
 
 A small site, from [examples/cookies.json](../examples/cookies.json):
 
@@ -12,11 +12,11 @@ A small site, from [examples/cookies.json](../examples/cookies.json):
   "version": 1,
   "items": [
     {
-      "name": "kiks_consent",
-      "kind": "cookie",
+      "name": "kiks-consent",
+      "kind": "localStorage",
       "category": "essential",
       "provider": "This site",
-      "lifetime": "1 year",
+      "lifetime": "until cleared",
       "purpose": {
         "en": "Remembers your cookie choice so we don't ask again.",
         "da": "Husker dit cookievalg, så vi ikke spørger igen."
@@ -45,7 +45,7 @@ An AI agent can write the file for you: see [Use it with an AI agent](../README.
 
 | Field | Required | What it holds |
 | --- | --- | --- |
-| `version` | yes | The consent version, a whole number from 1. Raise it when you add something that needs consent; the banner then asks visitors again. |
+| `version` | yes | The consent version, a whole number from 1. Raise it when you add something that needs consent, together with the [banner's `version`](banner.md#ask-again), and the banner asks visitors again. |
 | `items` | yes | The list of items below. |
 
 Each item:

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="da">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>kiks-banner</title>
+<script>
+  try { if (JSON.parse(localStorage.getItem("kiks-consent")).v >= 1) document.documentElement.dataset.kiksConsent = ""; } catch {}
+</script>
+<script type="module" src="/kiks-banner.js"></script>
+<kiks-banner src="/kiks-banner.cookies.json" lang="da"></kiks-banner>
+<h1>The real banner, and _ga only after a yes to analytics</h1>
+<button id="settings" onclick="document.querySelector('kiks-banner').open()">Cookieindstillinger</button>
+<script type="module">
+  import { hasConsent } from "/kiks-banner.js";
+  function start() {
+    if (hasConsent("analytics")) document.cookie = "_ga=GA1.1.1.1; max-age=3600";
+  }
+  start();
+  document.addEventListener("kiks:consent-changed", start);
+</script>

@@ -40,8 +40,8 @@ describe('validate', () => {
   it('reports the same name and kind twice, but allows the same name in another kind', () => {
     const copy = structuredClone(example);
     copy.items.push({ ...copy.items[0] });
-    expect(validate(copy)).toEqual(['items[4].name: "kiks_consent" (cookie) is declared twice']);
-    copy.items[4].kind = 'localStorage';
+    expect(validate(copy)).toEqual(['items[4].name: "kiks-consent" (localStorage) is declared twice']);
+    copy.items[4].kind = 'cookie';
     expect(validate(copy)).toEqual([]);
   });
 
