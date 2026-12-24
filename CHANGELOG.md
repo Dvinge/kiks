@@ -9,6 +9,10 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 - A web page for kiks, <https://dvinge.github.io/kiks/>, published from `site/`.
 - A short demo of `kiks scan` in the README. `node docs/demo.js` draws it again from a real scan.
 
+### Changed
+
+- The README starts with the command to try and what the result looks like. The AI agent section comes after the usage.
+
 ## 0.2.0 - 2026-12-23
 
 kiks now works together with your AI agent. The scan says who set each cookie, a skill tells the agent how to find out
