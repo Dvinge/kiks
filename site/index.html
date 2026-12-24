@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kiks: see what your website stores before a visitor says yes</title>
+<meta name="description" content="A free, open-source cookie scanner and banner. One command shows what a website does with cookies before and after a visitor clicks, and gives it a grade.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="kiks">
+<meta property="og:title" content="See what your website stores before a visitor says yes">
+<meta property="og:description" content="A free, open-source cookie scanner and banner. One command, a grade and a card to share.">
+<meta property="og:url" content="https://dvinge.github.io/kiks/">
+<meta property="og:image" content="https://dvinge.github.io/kiks/img/card-guldgris.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="kiks card for guldgris.dk: grade A, no banner found, and none needed">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/ChivoMono.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: "Chivo Mono"; src: url(fonts/ChivoMono.ttf) format("truetype"); font-weight: 100 900; font-display: swap; }
+/* The tokens of the share card (src/card.js) */
+:root {
+  --color-paper: oklch(15% 0.012 262); --color-accent-2: oklch(81% 0.16 82);
+  --color-ink: oklch(96% 0.005 250); --color-muted: oklch(70% 0.016 260); --color-rule: oklch(31% 0.014 262);
+  --font: "Chivo Mono", ui-monospace, monospace; --rule-bar: 2px; --rule-hair: 1px;
+  --gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { overflow-x: clip; }
+body { background: var(--color-paper); color: var(--color-ink); font: 400 1rem/1.5 var(--font); font-size-adjust: from-font; }
+header, main, footer { max-width: 77rem; margin-inline: auto; padding-inline: var(--gap); }
+a { color: inherit; text-underline-offset: 0.25em; }
+a:hover { color: var(--color-accent-2); }
+:focus-visible { outline: var(--rule-bar) solid var(--color-accent-2); outline-offset: 4px; }
+::selection { background: var(--color-accent-2); color: var(--color-paper); }
+
+.bar { border-bottom: var(--rule-bar) solid var(--color-ink); }
+.brand { display: flex; align-items: center; gap: 0.75rem; padding-block: 1rem; font-weight: 800; font-size: 1.75rem; line-height: 1.4; letter-spacing: -0.03em; }
+
+.hero { padding-block: clamp(2.5rem, 1.5rem + 4vw, 4.5rem) var(--gap); }
+h1 { max-width: 21ch; font-weight: 800; font-size: clamp(2rem, 1.2rem + 3.4vw, 3.75rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: break-word; }
+.hero p { max-width: 72ch; margin-top: 1.25rem; text-wrap: pretty; }
+.hero .cmd { width: fit-content; max-width: 100%; margin-top: 2rem; padding: 0.75rem 1rem; border: var(--rule-bar) solid var(--color-ink); font-weight: 500; font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); }
+code { font: inherit; overflow-wrap: anywhere; }
+.cmd code { user-select: all; } /* one click selects the whole command */
+.muted { color: var(--color-muted); }
+.muted code { color: var(--color-ink); user-select: all; }
+.hero .muted { margin-top: 0.75rem; font-size: 0.875rem; }
+
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding-block: 1rem var(--gap); }
+.cards figure { min-width: 0; }
+.cards img { display: block; width: 100%; height: auto; border: var(--rule-hair) solid var(--color-rule); }
+figcaption { margin-top: 0.75rem; color: var(--color-muted); font-size: 0.875rem; }
+
+.step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem var(--gap); padding-block: var(--gap); border-top: var(--rule-hair) solid var(--color-rule); }
+h2 { font-weight: 800; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.03em; text-wrap: balance; }
+.step p { max-width: 46ch; margin-top: 0.75rem; text-wrap: pretty; }
+.step .muted { font-size: 0.875rem; }
+pre { font: inherit; font-size: 0.875rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+dl { font-size: 0.875rem; }
+dt { font-weight: 800; }
+dt:not(:first-child) { margin-top: 1.25rem; }
+dd { max-width: 62ch; }
+.hit { color: var(--color-accent-2); }
+
+footer { padding-block: 0 4rem; }
+footer ul { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; padding: 1.5rem 0 0; border-top: var(--rule-bar) solid var(--color-ink); list-style: none; }
+footer p { margin-top: 1.5rem; font-size: 0.875rem; }
+
+@media (max-width: 48rem) {
+  .cards, .step { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <header>
+    <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M31.5 12.2A15 15 0 1 0 31.5 27.8A4 4 0 0 1 30.6 22.6A3.4 3.4 0 0 1 30.6 17.4A4 4 0 0 1 31.5 12.2Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="13" cy="13.5" r="2"/><circle cx="20" cy="11" r="2"/><circle cx="11" cy="21" r="2"/><circle cx="19" cy="20" r="2"/><circle cx="14" cy="28" r="2"/><circle cx="22" cy="28.5" r="2"/></svg>kiks</div>
+  </header>
+</div>
+<main>
+  <section class="hero">
+    <h1>See what your website stores before a visitor says yes.</h1>
+    <p>kiks is a free, open-source cookie banner and a scanner that checks it.</p>
+    <p class="cmd"><code>npx github:Dvinge/kiks scan your-site.dk</code></p>
+    <p class="muted">Needs Node.js 20 or newer. The first time, run <code>npx playwright install chromium</code> before it: that is the browser kiks scans with.</p>
+  </section>
+
+  <section class="cards" aria-label="Two real scans">
+    <figure>
+      <img src="img/card-guldgris.png" width="1200" height="630" fetchpriority="high" alt="kiks card for guldgris.dk: grade A. No banner found, and none needed. Before any click: 0 cookies, 0 other sites called, 0 items in browser storage.">
+      <figcaption>A real site that stores nothing, so it needs no banner.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/card-sets-ga-before.png" width="1200" height="630" alt="kiks card for a test page: grade D. Before you click anything: sets 1 tracking cookie, _ga. 0 other sites called, 0 items in browser storage.">
+      <figcaption>A test page that sets a Google Analytics cookie before anyone clicks.</figcaption>
+    </figure>
+  </section>
+
+  <section class="step">
+    <div>
+      <h2>Scan</h2>
+      <p>kiks opens the page three times: before any choice, after Reject and after Accept. It lists what it found and gives a grade.</p>
+      <p class="muted">From the scan of the test page above.</p>
+    </div>
+<pre><span class="hit">Grade D</span>
+
+  banner found with Accept and Reject
+  before you click anything: sets 1 tracking cookie
+  after Reject: no tracking cookies, storage or requests
+  after Accept: sets 1 tracking cookie</pre>
+  </section>
+
+  <section class="step">
+    <div>
+      <h2>Describe with your AI agent</h2>
+      <p>kiks says which script or server set each cookie. Your agent works out what it is for and writes it in <code>cookies.json</code>, for you to approve. kiks itself uses no AI.</p>
+      <p class="muted">From a real run by Claude Code on a small test shop. Some rows left out.</p>
+    </div>
+    <dl>
+      <dt>sid</dt>
+      <dd>Links the visitor to their basket, which breaks without it</dd>
+      <dd class="muted">Category: essential. Evidence: server.mjs:10-17</dd>
+      <dt>_ga</dt>
+      <dd>Tells visitors apart in Google Analytics</dd>
+      <dd class="muted">Category: analytics. Evidence: Google’s documentation</dd>
+      <dt>_sess_opt</dt>
+      <dd class="hit">Could not identify</dd>
+      <dd class="muted">Category: not declared. Evidence: None found</dd>
+    </dl>
+  </section>
+
+  <section class="step">
+    <div>
+      <h2>Keep it true</h2>
+      <p>A GitHub Action scans your site every month. The job fails when the grade is D or F, or when something is on the site that <code>cookies.json</code> does not list.</p>
+      <p class="muted">From a run of the Action on a test page. Some lines left out.</p>
+    </div>
+<pre>Compared with your cookies.json
+<span class="hit">3 undeclared (found, not in the file)</span>
+  gmid (cookie on 127.0.0.1): before a choice, after Reject, after Accept, set by http://127.0.0.1:8765/declared.html</pre>
+  </section>
+</main>
+<footer>
+  <ul>
+    <li><a href="https://github.com/Dvinge/kiks">kiks on GitHub</a></li>
+    <li><a href="https://github.com/Dvinge/kiks/blob/main/docs/grading.md">How the grade works</a></li>
+    <li><a href="https://github.com/Dvinge/kiks/blob/main/CHANGELOG.md">Changelog</a></li>
+  </ul>
+  <p class="muted">kiks reports what it measured. It is not legal advice.</p>
+</footer>
+</body>
+</html>

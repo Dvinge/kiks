@@ -2,6 +2,12 @@
 
 All notable changes to kiks are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+### Added
+
+- A web page for kiks, <https://dvinge.github.io/kiks/>, published from `site/`.
+
 ## 0.2.0 - 2026-12-23
 
 kiks now works together with your AI agent. The scan says who set each cookie, a skill tells the agent how to find out
