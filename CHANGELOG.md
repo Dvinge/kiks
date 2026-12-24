@@ -7,6 +7,7 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 ### Added
 
 - A web page for kiks, <https://dvinge.github.io/kiks/>, published from `site/`.
+- A short demo of `kiks scan` in the README. `node docs/demo.js` draws it again from a real scan.
 
 ## 0.2.0 - 2026-12-23
 

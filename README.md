@@ -62,6 +62,8 @@ npx playwright install chromium   # once: the browser kiks scans with
 npx github:Dvinge/kiks scan example.com
 ```
 
+![Demo of kiks scan finding a Google Analytics cookie set before consent and writing a Grade D share card](docs/img/demo.gif)
+
 To pin a release, add the tag: `npx github:Dvinge/kiks#v0.2.0 scan example.com`.
 
 A real run against one of the test pages in this repo, which sets a Google Analytics cookie before anyone clicks:
