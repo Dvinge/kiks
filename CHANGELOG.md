@@ -12,6 +12,9 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 ### Changed
 
 - The README starts with the command to try and what the result looks like. The AI agent section comes after the usage.
+- "No banner found, and none needed" is now only said when the page stores nothing before a choice. A site without a
+  banner that stores cookies or storage keys kiks does not know gets another sentence, in the report and on the card:
+  "no banner found; 3 stored items kiks does not know (check that they are necessary)". No grade changes.
 
 ## 0.2.0 - 2026-12-23
 

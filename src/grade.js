@@ -68,6 +68,18 @@ function describe(items) {
   return parts.length ? parts.join(', ') : 'no tracking cookies, storage or requests';
 }
 
+/**
+ * The banner line for a page without a banner. "None needed" is only said when nothing was stored: kiks cannot know
+ * whether a cookie it does not recognise is necessary.
+ * @param {Item[]} before
+ */
+function noBannerLine(before) {
+  if (before.some((i) => i.tracking)) return 'no banner found';
+  const stored = before.filter((i) => i.kind !== 'request').length;
+  if (!stored) return 'no banner found, and none needed';
+  return `no banner found; ${count(stored, 'stored item')} kiks does not know (check that ${stored === 1 ? 'it is' : 'they are'} necessary)`;
+}
+
 /** @param {Item[] | null} items */
 const sets = (items) => !!items?.some((i) => i.tracking && i.kind !== 'request');
 /** @param {Item[] | null} items */
@@ -98,14 +110,13 @@ export function grade(result) {
   else if (calls(items.before) || calls(items.reject)) g = 'C';
   else if (banner.found && banner.accept && !banner.reject) g = 'B';
 
-  const clean = (/** @type {Item[] | null} */ i) => !sets(i) && !calls(i);
   const lines = [];
   if (!banner.found && banner.platform) {
     lines.push(`a consent tool loaded (${banner.platform}), but kiks could not find its buttons`);
   } else if (unread) {
     lines.push('a cookie notice seems to be there, but kiks could not find its buttons');
   } else if (!banner.found) {
-    lines.push(clean(items.before) ? 'no banner found, and none needed' : 'no banner found');
+    lines.push(noBannerLine(items.before));
   } else if (banner.accept && banner.reject) {
     lines.push('banner found with Accept and Reject');
   } else if (banner.accept) {

@@ -70,6 +70,7 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     expect(r.banner).toEqual({ found: false, accept: false, reject: false, platform: null, notice: false });
     expect(r.runs).toEqual({ before: { cookies: [], storage: [], requests: [] }, reject: null, accept: null });
     expect(grade(r).grade).toBe('A');
+    expect(grade(r).lines[0]).toBe('no banner found, and none needed');
   });
 
   it.concurrent('unknown-first-party: a session cookie and storage keys, listed but not graded', async () => {
@@ -81,6 +82,7 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
       { key: 'tab', area: 'session' },
     ]);
     expect(grade(r).grade).toBe('A');
+    expect(grade(r).lines[0]).toBe('no banner found; 3 stored items kiks does not know (check that they are necessary)');
   });
 
   it.concurrent('banner-good: Danish buttons, nothing until Accept', async () => {

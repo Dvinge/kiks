@@ -53,9 +53,22 @@ describe('grade', () => {
     expect(r.lines[0]).toBe('no banner found, and none needed');
   });
 
-  it('A: unknown first-party cookies only, listed but not graded', () => {
+  it('A, no banner needed: requests to unknown other sites store nothing', () => {
+    const r = grade(scan(none, { before: { ...empty, requests: [{ url: 'https://cdn.example/x.js' }] }, reject: null, accept: null }));
+    expect(r.grade).toBe('A');
+    expect(r.lines[0]).toBe('no banner found, and none needed');
+  });
+
+  it('A: one unknown cookie and no banner, so never "none needed"', () => {
+    const r = grade(scan(none, { before: { ...empty, cookies: [{ name: 'session', domain: 'example.com' }] }, reject: null, accept: null }));
+    expect(r.grade).toBe('A');
+    expect(r.lines[0]).toBe('no banner found; 1 stored item kiks does not know (check that it is necessary)');
+  });
+
+  it('A: unknown first-party cookies and storage only, listed but not graded', () => {
     const r = grade(scan(none, { before: firstParty, reject: null, accept: null }));
     expect(r.grade).toBe('A');
+    expect(r.lines[0]).toBe('no banner found; 3 stored items kiks does not know (check that they are necessary)');
     expect(r.lines).toContain('3 other items not on the known tracker list (listed, not graded)');
     expect(r.items.before.map((i) => i.tracking)).toEqual([false, false, false]);
   });

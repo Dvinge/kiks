@@ -47,6 +47,10 @@ Meta's SDK for Facebook login (`sdk.js` on `connect.facebook.net`) is not tracki
 Every other item is **unknown**: kiks lists it in the report so you can see it, and it never lowers the grade.
 A site's own session or language cookie is unknown, not tracking.
 
+An unknown cookie or storage key does change one sentence. When there is no banner, kiks says "none needed" only if the
+page stored nothing before a choice. If it stored something kiks does not know, the first line says how many items
+there are, so you can check that they are necessary. The grade stays A.
+
 A `cookies.json` never changes the grade. With `--declared`, kiks reports what is undeclared or set too early next to
 the grade, but a site gets the same grade with and without the file. Declaring a known tracker as `essential` does not
 help either: the list above wins, and the report says the two disagree.
@@ -65,8 +69,11 @@ The first rule that matches, from F up, gives the grade. "Sets" means a tracking
 | **B** | Nothing tracking before a choice, but the banner has Accept and no Reject on its first layer. |
 | **A** | Nothing tracking before a choice, and nothing after Reject. |
 
-**A, no banner needed**: no banner, and no tracking item on the page at all. A banner is only there to ask before
-tracking; a site that does not track has nothing to ask.
+**A, no banner needed**: no banner, no cookies, no storage keys and no tracking requests before a choice. Such a site has
+nothing to ask about. Requests to unknown other sites do not change this.
+
+**A, no banner but unknown items stored**: nothing on the tracker list, but at least one cookie or storage key kiks does
+not know. Whether these need a banner depends on what they are for, which kiks cannot see.
 
 What happens after Accept never lowers the grade. It is in the report so you can see what a "yes" turns on.
 
@@ -126,6 +133,7 @@ The lines state what was measured, nothing more.
 | --- | --- |
 | A | `banner found with Accept and Reject`<br>`before you click anything: no tracking cookies, storage or requests`<br>`after Reject: no tracking cookies, storage or requests`<br>`after Accept: sets 2 tracking cookies, sends requests to Google Analytics` |
 | A | `no banner found, and none needed` |
+| A | `no banner found; 3 stored items kiks does not know (check that they are necessary)`<br>`before you click anything: no tracking cookies, storage or requests` |
 | A | `a consent tool loaded (Cookiebot), but kiks could not find its buttons`<br>`before you click anything: no tracking cookies, storage or requests` |
 | A | `a cookie notice seems to be there, but kiks could not find its buttons`<br>`before you click anything: no tracking cookies, storage or requests` |
 | B | `banner found with Accept, but no Reject on the first layer`<br>`after Reject: not tested, no Reject button was clicked` |
