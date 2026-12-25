@@ -14,7 +14,8 @@ sets before any click, after Reject and after Accept, as a terminal report, JSON
 
 **Status: v0.2.** You can scan and grade a site, let your AI agent describe its cookies in `cookies.json`, check the
 site against that file with a [GitHub Action](docs/action.md), and use a first version of the [banner](docs/banner.md).
-A cookie page can be built from the same file. A React component is still to come. See the [changelog](CHANGELOG.md) for known limits.
+A cookie page can be built from the same file, and there is a [React hook](docs/banner.md#react). See the
+[changelog](CHANGELOG.md) for known limits.
 
 ## Try it
 
@@ -159,12 +160,10 @@ Here today:
   load. [The web component](docs/banner.md) is a first version.
 - **A cookie page** built from the same `cookies.json`, so the page and the banner can't drift apart.
   [Two lines of HTML](docs/banner.md#cookie-page).
+- **React: a hook, the element works as is.** `useConsent("analytics")` tells a component whether the visitor said yes.
+  [How to use it](docs/banner.md#react).
 - **Keep it true.** A GitHub Action scans your site every month. The job fails when the grade is D or F, or when
   something is on the site that `cookies.json` does not list. [Set up the Action](docs/action.md).
-
-Still to come:
-
-- **A React component** for the banner.
 
 kiks reports what it measured. It is not legal advice.
 

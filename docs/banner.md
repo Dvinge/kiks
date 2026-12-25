@@ -90,6 +90,86 @@ The categories are the ones in `cookies.json`: `preferences`, `analytics`, `repl
 `kiks:consent-changed` fires on `document` after every choice, with the categories in `event.detail` (`null` after
 `reset()`).
 
+## React
+
+React 19 renders `<kiks-banner>` as it is, so there is no wrapper component. For the visitor's answer there is a hook:
+`useConsent("analytics")` is `true` after a yes, and your component renders again when the answer changes.
+
+1. Copy [`banner/react.js`](../banner/react.js) and [`banner/kiks-banner.js`](../banner/kiks-banner.js) to one folder in
+   your source code, for example `src/kiks/`, both from the same version. `react.js` imports `react` by name, so your
+   bundler has to load it; a jsDelivr link in a `<script>` does not work for this file. `cookies.json` still goes in the
+   folder your site is served from, often `public/`.
+2. Make a component that loads your script after a yes:
+
+```jsx
+"use client"; // for Next.js; other setups ignore it
+
+import { useEffect } from "react";
+import { useConsent } from "./kiks/react.js";
+
+let started = false;
+
+export function Analytics() {
+  const allowed = useConsent("analytics");
+  useEffect(() => {
+    if (!allowed || started) return;
+    started = true;
+    const script = document.createElement("script");
+    script.src = "https://analytics.example/script.js";
+    document.head.append(script);
+  }, [allowed]);
+  return null;
+}
+```
+
+3. Put the head snippet, the banner and that component in your root layout:
+
+```jsx
+import { Analytics } from "./Analytics";
+
+const snippet = `try { if (JSON.parse(localStorage.getItem("kiks-consent")).v >= 1) document.documentElement.dataset.kiksConsent = ""; } catch {}`;
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: snippet }} />
+      </head>
+      <body>
+        <kiks-banner src="/cookies.json" lang="en" />
+        <Analytics />
+        {children}
+      </body>
+    </html>
+  );
+}
+```
+
+- Importing `react.js` also registers `<kiks-banner>`, so you need no script tag for it. On a page where nothing uses the
+  hook, import `kiks-banner.js` in a client component instead.
+- `suppressHydrationWarning` is there because the snippet changes `<html>` before React starts. It covers only the
+  attributes of that one element.
+- `useConsent` is `false` on the server and in the first render in the browser, also for `essential`. The saved answer
+  follows right after, so the server and the browser agree on the first render.
+- A "Cookie settings" button: `<button type="button" onClick={() => document.querySelector("kiks-banner").open()}>`.
+
+With TypeScript, turn on `allowJs` so the types in `react.js` are used, and tell JSX about the element in a file such as
+`kiks.d.ts`:
+
+```ts
+import type { DetailedHTMLProps, HTMLAttributes } from "react";
+
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements {
+      "kiks-banner": DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & { src: string; version?: string };
+    }
+  }
+}
+```
+
+The hook and the element are tested with React 19 only.
+
 ## Let visitors change their mind
 
 Put a button on every page, for example in the footer:
