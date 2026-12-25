@@ -101,6 +101,35 @@ Put a button on every page, for example in the footer:
 When a yes becomes a no, scripts that already run keep running, and cookies they set stay. Delete those cookies and reload
 the page in your `kiks:consent-changed` listener.
 
+## Cookie page
+
+`<kiks-cookies>` lists everything in your `cookies.json`, one table per category. The banner reads the same file, so the
+two can't drift apart. Copy [`banner/kiks-cookies.js`](../banner/kiks-cookies.js) to the same folder as `kiks-banner.js`
+(it imports that file, so take both from the same version), and put this where the list should be:
+
+```html
+<script type="module" src="/kiks-cookies.js"></script>
+<kiks-cookies src="/cookies.json" lang="en"></kiks-cookies>
+```
+
+![A cookie page with a table each for strictly necessary, preferences and statistics, showing name, provider, purpose, lifetime and type, and a button "Change your choice"](img/cookie-page.png)
+
+- `src` and `lang` work as on the banner. With `lang="da"` the headings and purposes are Danish; a purpose without a
+  Danish text is shown in English. Provider and lifetime are shown as you wrote them.
+- When a `<kiks-banner>` is on the page and there is something to choose, a **Change your choice** button opens it.
+- If `cookies.json` can't be read, nothing is listed and the browser console says why.
+- Items in a category kiks does not have are left out. `npx github:Dvinge/kiks validate` finds them.
+
+The list is plain HTML in your page, so your own CSS for headings, tables and buttons applies. kiks only lets a wide table
+scroll sideways in its own box on a narrow screen. The picture above uses this:
+
+```css
+kiks-cookies table { width: 100%; border-collapse: collapse; }
+kiks-cookies caption { text-align: left; color: #595959; }
+kiks-cookies :is(th, td) { padding: 8px 16px 8px 0; border-bottom: 1px solid #d9d9d9; text-align: left; vertical-align: top; }
+kiks-cookies button { margin-top: 24px; padding: 8px 16px; font: inherit; }
+```
+
 ## Ask again
 
 When you add something that needs consent, raise the version in three places: the `version` attribute

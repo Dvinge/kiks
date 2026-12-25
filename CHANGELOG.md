@@ -6,6 +6,8 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Added
 
+- A cookie page: `<kiks-cookies src="/cookies.json">` lists what is in `cookies.json`, one table per category, in English
+  or Danish. [How to add it](docs/banner.md#cookie-page). It needs the `kiks-banner.js` from the same version.
 - A web page for kiks, <https://dvinge.github.io/kiks/>, published from `site/`.
 - A short demo of `kiks scan` in the README. `node docs/demo.js` draws it again from a real scan.
 

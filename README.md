@@ -14,7 +14,7 @@ sets before any click, after Reject and after Accept, as a terminal report, JSON
 
 **Status: v0.2.** You can scan and grade a site, let your AI agent describe its cookies in `cookies.json`, check the
 site against that file with a [GitHub Action](docs/action.md), and use a first version of the [banner](docs/banner.md).
-A React component and a cookie page are still to come. See the [changelog](CHANGELOG.md) for known limits.
+A cookie page can be built from the same file. A React component is still to come. See the [changelog](CHANGELOG.md) for known limits.
 
 ## Try it
 
@@ -99,8 +99,8 @@ run commands, "set up kiks on this site":
 3. The agent looks at that script and at your code, and works out that `gmid` comes from the login system.
 4. It writes that down in `cookies.json` in your project: what the cookie is, who sets it and why. You check it and
    approve. If the agent can't find out what a cookie is, it says so instead of guessing.
-5. The [cookie banner](docs/banner.md) reads that file to know what to ask about. A cookie page built from it is still
-   to come.
+5. The [cookie banner](docs/banner.md) reads that file to know what to ask about, and the
+   [cookie page](docs/banner.md#cookie-page) lists what is in it.
 
 When a new cookie shows up later, run it again. The agent only has to explain the new one.
 
@@ -156,13 +156,14 @@ Here today:
   [The cookies.json format](docs/cookies-json.md); check yours with `npx github:Dvinge/kiks validate`.
 - **Ask.** A small banner, built from `cookies.json`, where rejecting is as easy as accepting and nothing flashes on
   load. [The web component](docs/banner.md) is a first version.
+- **A cookie page** built from the same `cookies.json`, so the page and the banner can't drift apart.
+  [Two lines of HTML](docs/banner.md#cookie-page).
 - **Keep it true.** A GitHub Action scans your site every month. The job fails when the grade is D or F, or when
   something is on the site that `cookies.json` does not list. [Set up the Action](docs/action.md).
 
 Still to come:
 
 - **A React component** for the banner.
-- **A cookie page** built from the same `cookies.json`, so the page and the banner can't drift apart.
 
 kiks reports what it measured. It is not legal advice.
 

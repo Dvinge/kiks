@@ -2,7 +2,7 @@
 
 `cookies.json` lives in your repo and lists every cookie and browser storage item your site sets: what it is for, who
 sets it and how long it lives. `kiks scan --declared` compares your site with it. The [kiks banner](banner.md) reads
-it too, and a cookie page built from it is still to come.
+it too, and the [cookie page](banner.md#cookie-page) is built from it.
 
 A small site, from [examples/cookies.json](../examples/cookies.json):
 

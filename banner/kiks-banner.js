@@ -60,7 +60,9 @@ function changed(detail) {
 /** Keep the attribute that the <head> snippet sets in step with the choice. */
 const markPage = () => document.documentElement.toggleAttribute('data-kiks-consent', !!getConsent());
 
-const TEXT = {
+// TEXT, el, Base, langOf and readDeclared are shared with kiks-cookies.js. They are not meant for your own scripts.
+
+export const TEXT = {
   en: {
     label: 'Cookies',
     ask: (/** @type {string} */ list) => `We would like to use cookies for ${list}. Is that okay?`,
@@ -149,7 +151,7 @@ section:focus-visible { outline-offset: -3px; }
  * @param {Record<string, unknown>} props
  * @param {(Node | string)[]} children
  */
-const el = (tag, props, ...children) => {
+export const el = (tag, props, ...children) => {
   const node = document.createElement(tag);
   Object.assign(node, props);
   node.append(...children);
@@ -157,7 +159,17 @@ const el = (tag, props, ...children) => {
 };
 
 // Outside a browser (server rendering) there is no HTMLElement; importing the file must still work there.
-const Base = globalThis.HTMLElement ?? /** @type {typeof HTMLElement} */ (class {});
+export const Base = globalThis.HTMLElement ?? /** @type {typeof HTMLElement} */ (class {});
+
+/** The language to use for an element: its own `lang`, or that of the page. @param {Element} node @returns {'da' | 'en'} */
+export const langOf = (node) => (/** @type {HTMLElement | null} */ (node.closest('[lang]'))?.lang.startsWith('da') ? 'da' : 'en');
+
+/** Fetch a cookies.json. @param {string} src */
+export async function readDeclared(src) {
+  const response = await fetch(src);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
 
 /** `<kiks-banner src="/cookies.json" lang="da" version="1">` */
 export class KiksBanner extends Base {
@@ -214,9 +226,7 @@ export class KiksBanner extends Base {
   async #show(again = false) {
     const src = this.getAttribute('src') ?? '';
     try {
-      const response = await fetch(src);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const declared = await response.json();
+      const declared = await readDeclared(src);
       if (declared.version > version()) {
         console.warn(`kiks-banner: ${src} has version ${declared.version}, but the banner asks for version ${version()}`);
       }
@@ -230,7 +240,7 @@ export class KiksBanner extends Base {
 
   /** @param {{ name: string, category: string }[]} items */
   #draw(items) {
-    const lang = /** @type {HTMLElement | null} */ (this.closest('[lang]'))?.lang.startsWith('da') ? 'da' : 'en';
+    const lang = langOf(this);
     const text = TEXT[lang];
     const names = Object.entries(text.categories)
       .map(([id, title]) => ({ id, title, items: items.filter((item) => item.category === id).map((item) => item.name) }))
