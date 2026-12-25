@@ -9,7 +9,8 @@
 be there](grading.md#when-a-cookie-notice-is-there-but-its-buttons-were-not-found)).
 
 When there is no grade (exit code `2`), stdout is empty and the reason is on stderr. That includes a page that [did not
-load fully](grading.md#when-the-page-did-not-load-fully).
+load fully](grading.md#when-the-page-did-not-load-fully) and a site that [answered with an
+error](grading.md#when-the-site-answered-with-an-error).
 
 A cookie:
 

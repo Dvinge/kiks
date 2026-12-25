@@ -65,8 +65,9 @@ you can check them, but never lower the grade.
   what is on the site but not in the file (`undeclared`), what is there without a yes although the file says it needs one
   (`early`), and what is in the file but was not found (`unseen`). It never changes the grade.
 - Exit code: `0` for grade A, B or C, `1` for D or F (so a CI step fails), `2` when the scan could not run (bad URL,
-  site not reachable, timeout) or the page [did not load fully](docs/grading.md#when-the-page-did-not-load-fully), with
-  the reason on stderr. With `--declared` it is also `1` when something is undeclared or early, and `2` when the file is
+  site not reachable, timeout), the page [did not load fully](docs/grading.md#when-the-page-did-not-load-fully) or the
+  site [answered with an error](docs/grading.md#when-the-site-answered-with-an-error) such as 403 or 404, with the reason
+  on stderr. With `--declared` it is also `1` when something is undeclared or early, and `2` when the file is
   not valid.
 - Colour only when the output is a terminal. Set `NO_COLOR=1` to turn it off.
 

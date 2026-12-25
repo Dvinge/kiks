@@ -16,6 +16,12 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
   banner that stores cookies or storage keys kiks does not know gets another sentence, in the report and on the card:
   "no banner found; 3 stored items kiks does not know (check that they are necessary)". No grade changes.
 
+### Fixed
+
+- An error page no longer gets a grade. When the site answers with status 400 or higher (it blocks the scanner, or the
+  address does not exist), kiks exits with `2` and names the status. Before, such a page could get an A and a card. A site
+  that answers 403 while it checks the browser, and then loads the real page, is graded as usual.
+
 ## 0.2.0 - 2026-12-23
 
 kiks now works together with your AI agent. The scan says who set each cookie, a skill tells the agent how to find out

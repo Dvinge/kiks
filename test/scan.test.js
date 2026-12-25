@@ -1,6 +1,6 @@
 // Scans the pages in test/fixtures, served locally. The page is loaded from 127.0.0.1; "localhost" on the same
 // server plays the third party. Nothing here touches the internet.
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
@@ -46,9 +46,15 @@ beforeAll(async () => {
     if (file === 'kiks-banner.js') {
       return res.writeHead(200, { 'content-type': 'text/javascript' }).end(await readFile(new URL('../banner/kiks-banner.js', import.meta.url)));
     }
+    if (file === 'error') return res.writeHead(Number(search.slice(1)), { 'content-type': 'text/html' }).end('<h1>Error</h1>');
+    if (file === 'browser-check') {
+      const html = "<script>setTimeout(() => location.replace('sets-ga-before.html'), 1500)</script>";
+      return res.writeHead(403, { 'content-type': 'text/html' }).end(html);
+    }
+    if (file === 'blocked-after-choice' && req.headers.cookie?.includes('consent=')) return res.writeHead(403).end();
     if (file === 'pixel.gif') return res.writeHead(200, { 'content-type': 'image/gif' }).end();
     try {
-      const html = await readFile(new URL(`fixtures/${file}`, import.meta.url), 'utf8');
+      const html = await readFile(new URL(`fixtures/${file === 'blocked-after-choice' ? 'banner-good.html' : file}`, import.meta.url), 'utf8');
       res.writeHead(200, { 'content-type': 'text/html' }).end(html.replaceAll('{{THIRD}}', `http://localhost:${port}`));
     } catch {
       res.writeHead(404).end();
@@ -302,6 +308,37 @@ describe('scan --declared', { timeout: 60_000 }, () => {
       early: [],
       conflicts: [{ name: '_ga', kind: 'cookie', provider: 'Google Analytics', visits: ['before', 'accept'] }],
     });
+  });
+});
+
+describe('error pages', { timeout: 60_000 }, () => {
+  it('the command: 403, 404 and 500 exit 2 with the status on stderr, and no card', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'kiks-'));
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const url = (/** @type {number} */ status) => `http://127.0.0.1:${port}/error?${status}`;
+    const statuses = [403, 404, 500];
+    const codes = await Promise.all(statuses.map((s) => main(['scan', url(s), '--card', join(dir, `${s}.html`)])));
+    const printed = log.mock.calls;
+    const errors = error.mock.calls.flat().sort();
+    vi.restoreAllMocks();
+    expect(codes).toEqual([2, 2, 2]);
+    expect(printed).toEqual([]);
+    expect(errors).toEqual(
+      statuses.map((s) => `kiks: could not scan ${url(s)}: the site answered ${s}, so there is no grade (it may block automated browsers)`),
+    );
+    expect(await readdir(dir)).toEqual([]);
+  });
+
+  it.concurrent('a 403 that then loads the real page by script: the real page is graded', async () => {
+    const r = await scanFixture('browser-check');
+    expect(cookies(r.runs.before)).toEqual(['_ga']);
+    expect(cookies(r.runs.reject)).toEqual(['consent']);
+    expect(grade(r).grade).toBe('D');
+  });
+
+  it.concurrent('a 403 on the reload after the click: no grade', async () => {
+    await expect(scanFixture('blocked-after-choice')).rejects.toThrow('the site answered 403, so there is no grade');
   });
 });
 

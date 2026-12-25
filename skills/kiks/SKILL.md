@@ -44,7 +44,8 @@ npx github:Dvinge/kiks scan <url> --declared cookies.json --json > <tmp>/scan.js
 ```
 
 Exit code `1` is normal here: it means something is undeclared or early, or the grade is D or F. `2` means there is no
-result; the reason is on stderr. If it says the page did not load fully, scan again.
+result; the reason is on stderr. If it says the page did not load fully, scan again. If it says the site answered with
+an error such as 403 or 404, check the address, or scan a local or staging copy of the site.
 
 Read these parts of the JSON:
 

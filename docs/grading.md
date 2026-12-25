@@ -113,6 +113,19 @@ These failed requests are normal and change nothing: ones the page or browser ca
 `ERR_CONNECTION_REFUSED`), such as an old script tag. If your network blocks trackers by DNS, kiks can't tell that from
 a dead host, so scan from a network without such a filter.
 
+### When the site answered with an error
+
+An error page says nothing about the site's cookies, so it gets no grade and no card. If the page a visit ends on answered
+with status 400 or higher, kiks exits with `2` and names the status:
+
+```
+kiks: could not scan https://example.com: the site answered 403, so there is no grade (it may block automated browsers)
+```
+
+This goes for all three visits, and for the reload after a click. Some sites answer 403 while they check the browser, and
+then load the real page by themselves. kiks waits up to ten seconds for that and grades the real page. A block page that
+answers 200 looks like any other page to kiks, so check the site yourself if a result surprises you.
+
 ### When Reject is not found
 
 If the banner has no Reject button on its first layer, kiks does not make the Reject visit. The report says

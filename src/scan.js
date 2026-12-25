@@ -47,11 +47,15 @@ const BROKEN_CONNECTION =
 /** The longest wait for a choice to be saved, for pages that keep a request open after the click. */
 const SAVE_MS = 10_000;
 
+/** How long an error page gets to move on by itself: a browser check answers 403 first, then loads the real page. */
+const BROWSER_CHECK_MS = 10_000;
+
 /** How often a visit is made before kiks gives up on loading the page fully. */
 const MAX_TRIES = 3;
 
 /**
- * Scan one URL. Throws when a page could not be loaded fully: half a page would get a wrong grade.
+ * Scan one URL. Throws when a page could not be loaded fully or is an error page (status 400 or higher): half a page, or
+ * a page that is not the site, would get a wrong grade.
  * @param {string} url
  * @param {ScanOptions} [options]
  * @returns {Promise<ScanResult>}
@@ -147,11 +151,28 @@ async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs },
     const setters = await watchSetters(context);
     const page = await context.newPage();
     page.setDefaultTimeout(timeoutMs);
-    await settle(page, () => page.goto(url, { waitUntil: 'load' }), timeoutMs, settleMs);
+    let status = 0; // of the page's last navigation: goto() only knows the first
+    page.on('response', (r) => {
+      if (r.request().isNavigationRequest() && r.frame() === page.mainFrame()) status = r.status();
+    });
+    const failOnErrorPage = () => {
+      if (status >= 400) throw new Error(`the site answered ${status}, so there is no grade (it may block automated browsers)`);
+    };
+    /** @param {() => Promise<unknown>} load */
+    const open = async (load) => {
+      await load();
+      if (status >= 400) {
+        await page.waitForEvent('load', { predicate: () => status < 400, timeout: BROWSER_CHECK_MS }).catch(() => {});
+        failOnErrorPage();
+      }
+      await settle(page, timeoutMs, settleMs);
+    };
+    await open(() => page.goto(url, { waitUntil: 'load' }));
 
     const platform = matchPlatform(requests);
     const lookedFrom = Date.now();
     const buttons = await waitForBanner(page, click || platform ? Math.max(bannerMs, PLATFORM_BANNER_MS) : bannerMs);
+    failOnErrorPage(); // the page can also move to an error page later
     const found = !!(buttons.accept || buttons.reject);
     const notice = !found && (await hasCookieNotice(page));
     const banner = { found, accept: !!buttons.accept, reject: !!buttons.reject, platform, notice };
@@ -162,9 +183,11 @@ async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs },
       if (!button || !(await button.click().then(() => true, () => false))) return { banner, run: null };
       await waitForQuiet(page, pending, settleMs);
       requests.clear(); // the "after" run starts at the reload
-      await settle(page, () => page.reload({ waitUntil: 'load' }), timeoutMs, settleMs);
+      await open(() => page.reload({ waitUntil: 'load' }));
       // A banner that was late the first time is late again.
-      if ((await waitForBanner(page, bannerTookMs + bannerMs, click))[click]) return { banner, run: null };
+      const back = (await waitForBanner(page, bannerTookMs + bannerMs, click))[click];
+      failOnErrorPage();
+      if (back) return { banner, run: null };
     }
     return { banner, run: await record(page, requests, setters) };
   } finally {
@@ -205,14 +228,12 @@ async function waitForBanner(page, ms, only) {
 }
 
 /**
- * Load, then wait for the network to go quiet and a little longer.
+ * Wait for the network to go quiet and a little longer.
  * @param {Page} page
- * @param {() => Promise<unknown>} load
  * @param {number} timeoutMs
  * @param {number} settleMs
  */
-async function settle(page, load, timeoutMs, settleMs) {
-  await load();
+async function settle(page, timeoutMs, settleMs) {
   // Some pages never go idle (polling, live chat); record what is there after the timeout.
   await page.waitForLoadState('networkidle', { timeout: timeoutMs }).catch(() => {});
   await page.waitForTimeout(settleMs);
