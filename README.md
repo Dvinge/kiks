@@ -131,8 +131,9 @@ kiks itself uses no AI and needs no API key. Scanning and grading work without a
 
 ## How the scan works
 
-The scan finds the banner's Accept and Reject buttons by their text (English and Danish) and by the button ids of
-common consent platforms (Cookiebot, OneTrust, CookieYes, Didomi, Usercentrics, cookieconsent), also inside iframes.
+The scan finds the banner's Accept and Reject buttons by their text (English and Danish) and by the button ids and
+classes of common consent platforms (Cookiebot, OneTrust, CookieYes, Didomi, Usercentrics, cookieconsent, Cookie
+Information), also inside iframes.
 Each visit uses a fresh browser profile, waits for the network to go quiet and two more seconds, and records what is
 left: cookies (with first or third party and expiry), localStorage and sessionStorage keys, and requests to other
 sites. After a click it waits for the site to save the choice (no request open for two seconds, at most ten seconds),

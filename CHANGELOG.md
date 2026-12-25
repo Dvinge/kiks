@@ -23,6 +23,8 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 - An error page no longer gets a grade. When the site answers with status 400 or higher (it blocks the scanner, or the
   address does not exist), kiks exits with `2` and names the status. Before, such a page could get an A and a card. A site
   that answers 403 while it checks the browser, and then loads the real page, is graded as usual.
+- The Accept and Reject buttons of Cookie Information banners are found, and so is any "Brug kun nødvendige" button.
+  Before, the report could say "no Reject on the first layer" although the button was there, and the grade was too low.
 
 ## 0.2.0 - 2026-12-23
 

@@ -180,6 +180,18 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     expect(grade(r).lines).toContain('after Accept: sets 1 tracking cookie');
   });
 
+  it.concurrent.each(['text', 'classes'])(
+    'banner-necessary: Accept and Reject are found by their %s, all three visits run',
+    async (kind) => {
+      const r = await scanFixture(`banner-necessary.html?${kind}`);
+      expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
+      expect(cookies(r.runs.before)).toEqual([]);
+      expect(cookies(r.runs.reject)).toEqual(['consent']);
+      expect(cookies(r.runs.accept)).toEqual(['_ga', 'consent']);
+      expect(grade(r).grade).toBe('A');
+    },
+  );
+
   it.concurrent.each(['bar', 'dialog', 'named', 'shadow', 'frame'])(
     'notice-unread: a cookie notice with unknown buttons (%s) is never "none needed"',
     async (kind) => {

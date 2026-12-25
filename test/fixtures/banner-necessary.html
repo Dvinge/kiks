@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>banner-necessary</title>
+<h1>?text: "Brug kun nødvendige" on plain buttons. ?classes: other texts, the classes of Cookie Information</h1>
+<div id="banner" hidden>
+  <p>Vi bruger cookies.</p>
+  <button hidden>Acceptér</button>
+  <button id="no">Brug kun nødvendige</button>
+  <button id="yes">Acceptér</button>
+</div>
+<script>
+  const [hiddenYes, no, yes] = document.querySelectorAll('button');
+  if (location.search === '?classes') {
+    no.textContent = 'Det vigtigste er nok';
+    hiddenYes.textContent = yes.textContent = 'Det er fint';
+    no.className = 'coi-banner__decline';
+    hiddenYes.className = yes.className = 'coi-banner__accept';
+  }
+  const consent = document.cookie.match(/consent=(\w+)/)?.[1];
+  if (!consent) document.getElementById('banner').hidden = false;
+  if (consent === 'all') document.cookie = '_ga=GA1.1.1.1; max-age=3600';
+  yes.onclick = () => { document.cookie = 'consent=all; max-age=3600'; };
+  no.onclick = () => { document.cookie = 'consent=necessary; max-age=3600'; };
+</script>

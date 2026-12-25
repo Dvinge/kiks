@@ -10,7 +10,7 @@
 export const ACCEPT_TEXT =
   /^(accept|allow|accept(e|é|e\u0301)r|tillad|godkend)( all| alle)?( cookies)?$|^(ok|okay|i agree|jeg accept(e|é|e\u0301)rer|ja tak)$|^(ja( tak)? til|yes to)( alle| all)? cookies$/i;
 export const REJECT_TEXT =
-  /^(reject|decline|deny|refuse|afvis)( all| alle)?( cookies)?$|^(kun nødvendige|only necessary|necessary only)( cookies)?$|^nej tak$|^(nej( tak)? til|no to)( alle| all)? cookies$/i;
+  /^(reject|decline|deny|refuse|afvis)( all| alle)?( cookies)?$|^((brug )?kun nødvendige|only necessary|necessary only)( cookies)?$|^nej tak$|^(nej( tak)? til|no to)( alle| all)? cookies$/i;
 
 // Buttons of common consent platforms, for when the text is something else ("Ja tak", "Nej tak").
 const ACCEPT_CSS = [
@@ -21,6 +21,7 @@ const ACCEPT_CSS = [
   '#didomi-notice-agree-button', // Didomi
   '[data-testid="uc-accept-all-button"]', // Usercentrics (open shadow DOM, which Playwright pierces)
   '#cc-main [data-role="all"]', // orestbida/cookieconsent v3
+  '.coi-banner__accept', // Cookie Information
 ].join(', ');
 const REJECT_CSS = [
   '#CybotCookiebotDialogBodyButtonDecline',
@@ -29,6 +30,7 @@ const REJECT_CSS = [
   '#didomi-notice-disagree-button',
   '[data-testid="uc-deny-all-button"]',
   '#cc-main [data-role="necessary"]',
+  '.coi-banner__decline',
 ].join(', ');
 
 /**
