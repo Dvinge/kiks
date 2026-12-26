@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { gzipSync } from 'node:zlib';
-import { chromium } from 'playwright';
+import { browserType } from './browser.js';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 
 const read = (/** @type {string} */ path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -30,7 +30,7 @@ beforeAll(async () => {
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
   origin = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/`;
-  browser = await chromium.launch();
+  browser = await browserType.launch();
 });
 afterAll(async () => {
   await browser.close();

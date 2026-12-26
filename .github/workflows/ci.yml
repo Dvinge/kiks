@@ -26,6 +26,25 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  # The banner, the cookie page and the React hook in the other browsers; the job above runs them in Chromium
+  banner:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:banner
+        env:
+          KIKS_BROWSER: ${{ matrix.browser }}
+
   # The GitHub Action in action.yml, on two pages from test/fixtures
   action:
     runs-on: ubuntu-latest

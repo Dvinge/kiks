@@ -27,6 +27,15 @@ npm test            # Vitest
 
 CI runs all three on Node 20 and 22 for every pull request. Please run them before you open one.
 
+`npm test` uses Chromium. CI also runs the banner tests in Firefox and WebKit. If you change something in `banner/`, you can
+do the same:
+
+```sh
+npx playwright install firefox webkit   # once
+KIKS_BROWSER=firefox npm run test:banner
+KIKS_BROWSER=webkit npm run test:banner
+```
+
 ## Tests never hit real sites
 
 Tests must not visit real websites, ours or anyone else's. Scanner tests load small fixture pages served by the test

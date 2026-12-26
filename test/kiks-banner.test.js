@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { gzipSync } from 'node:zlib';
-import { chromium } from 'playwright';
+import { browserType } from './browser.js';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 const file = new URL('../banner/kiks-banner.js', import.meta.url);
@@ -34,7 +34,7 @@ beforeAll(async () => {
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
   origin = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/`;
-  browser = await chromium.launch();
+  browser = await browserType.launch();
 });
 afterAll(async () => {
   await browser.close();
@@ -155,6 +155,8 @@ describe('<kiks-banner>', () => {
   it('keeps focused elements and the end of the page clear of the bar', async () => {
     await open(`${BANNER}<div style="height: 3000px"></div><a href="#" id="last">Last link</a>`);
     await button('Accept all').waitFor();
+    // The bar makes room for itself one frame after it is drawn.
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.scrollPaddingBottom)).not.toBe('');
     await page.locator('#last').focus();
     const gap = () => page.evaluate(() => {
       const bar = /** @type {Element} */ (document.querySelector('kiks-banner')).getBoundingClientRect();

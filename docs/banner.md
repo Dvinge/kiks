@@ -3,6 +3,9 @@
 `<kiks-banner>` asks your visitors for consent, one category at a time, from your [`cookies.json`](cookies-json.md). It is
 one JavaScript file, under 5 KB gzipped, with no dependencies and no build step. This is a first version.
 
+The banner, the cookie page and the React hook are tested in Chromium, Firefox and WebKit (the engine of Safari), in the
+versions that come with Playwright. They are not tested on real phones or in Safari itself.
+
 ![The banner: a dark bar with "We would like to use cookies for statistics and marketing. Is that okay?", and the buttons Reject all, Accept all and Choose](img/banner.png)
 
 ## Add it to your site

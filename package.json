@@ -34,6 +34,7 @@
   },
   "scripts": {
     "test": "vitest run",
+    "test:banner": "vitest run test/kiks-banner.test.js test/kiks-cookies.test.js test/react.test.js",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json"
   },
