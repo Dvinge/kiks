@@ -25,7 +25,7 @@ Each entry names the provider and a category (analytics or advertising). Example
 | --- | --- |
 | cookies `_ga`, `_ga_*`, `_gid`, `_gat*` | Google Analytics |
 | requests to `google-analytics.com`, `analytics.google.com` | Google Analytics |
-| cookies `_gcl_*`; `IDE` and `test_cookie` on `doubleclick.net` | Google Ads |
+| cookies `_gcl_*`, `__gads`, `__gpi`; `IDE` and `test_cookie` on `doubleclick.net` | Google Ads |
 | requests to `doubleclick.net`, `googleadservices.com` | Google Ads |
 | cookies `_fbp`, `_fbc`; requests to `facebook.com/tr`, and to `fbevents.js` and `/signals/` on `connect.facebook.net` | Meta |
 | cookies `_pk_id`, `_pk_ses`, `_pk_cvar`, `_pk_ref`, also with a suffix (`_pk_id.1.608e`) | Matomo |

@@ -154,6 +154,15 @@ describe('trackers', () => {
     expect(matchName('_gallery', 'example.com')).toBeUndefined();
   });
 
+  it("matches Google's advertising cookies on the site's own domain, not its security-only cookie", () => {
+    for (const name of ['__gads', '__gpi']) {
+      expect(matchName(name, '.example.com')).toMatchObject({ provider: 'Google Ads', category: 'advertising' });
+    }
+    for (const name of ['__eoi', '__gpi_optout', '__gadsx']) {
+      expect(matchName(name, '.example.com')).toBeUndefined();
+    }
+  });
+
   it('matches Matomo cookies with and without the site suffix', () => {
     for (const name of ['_pk_id', '_pk_id.1.608e', '_pk_ses.1.608e', '_pk_cvar.1.608e', '_pk_ref.1.608e']) {
       expect(matchName(name, 'example.com')).toMatchObject({ provider: 'Matomo', category: 'analytics' });

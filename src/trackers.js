@@ -21,6 +21,8 @@ export const TRACKERS = [
   { provider: 'Google Analytics', category: 'analytics', host: 'google-analytics.com' },
   { provider: 'Google Analytics', category: 'analytics', host: 'analytics.google.com' },
   { provider: 'Google Ads', category: 'advertising', name: /^_gcl_/ },
+  // Not `__eoi`: Google lists it as security only (https://business.safety.google/adscookies/).
+  { provider: 'Google Ads', category: 'advertising', name: /^__(gads|gpi)$/ },
   { provider: 'Google Ads', category: 'advertising', name: /^(IDE|test_cookie)$/, domain: 'doubleclick.net' },
   { provider: 'Google Ads', category: 'advertising', host: 'doubleclick.net' },
   { provider: 'Google Ads', category: 'advertising', host: 'googleadservices.com' },

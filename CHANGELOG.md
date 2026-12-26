@@ -2,6 +2,13 @@
 
 All notable changes to kiks are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+### Fixed
+
+- Google's advertising cookies `__gads` and `__gpi` count as tracking. Before, they were listed as unknown, so the number
+  of tracking cookies was too low. A site that sets them before a choice or after Reject can get a lower grade.
+
 ## 0.3.0 - 2026-12-26
 
 `cookies.json` can now also be your cookie page, and React components can ask whether the visitor said yes. This release
