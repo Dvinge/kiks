@@ -35,8 +35,9 @@ reader users then reach it first.
 5. Check it: `npx github:Dvinge/kiks scan your-site.example --declared cookies.json`.
 
 You can also load the file from a pinned version on jsDelivr:
-`https://cdn.jsdelivr.net/gh/Dvinge/kiks@v0.2.0/banner/kiks-banner.js`. Your visitors' browsers then
-call jsDelivr before they have chosen anything; with a copy on your own site they don't.
+`https://cdn.jsdelivr.net/gh/Dvinge/kiks@v0.3.0/banner/kiks-banner.js`. Your visitors' browsers then
+call jsDelivr before they have chosen anything; with a copy on your own site they don't. The [cookie page](#cookie-page)
+is in the same folder there, as `kiks-cookies.js`; load both files from the same place.
 
 ### What the head snippet does
 

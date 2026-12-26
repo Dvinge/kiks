@@ -2,7 +2,21 @@
 
 All notable changes to kiks are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.3.0 - 2026-12-26
+
+`cookies.json` can now also be your cookie page, and React components can ask whether the visitor said yes. This release
+also corrects the scan for some sites, so a result can read differently from 0.2.0 although the site is the same:
+
+- No grade (exit code `2`) instead of a grade: a site that answers with an error page.
+- Better or lower: a site with a Cookie Information banner or a "Brug kun nødvendige" button. kiks now finds the buttons,
+  so the visits after Reject and Accept show what really happens.
+- The same grade with another sentence: a site without a banner that stores something kiks does not know. The report no
+  longer says "none needed" there.
+
+```sh
+npx playwright install chromium
+npx github:Dvinge/kiks#v0.3.0 scan example.com --card card.png
+```
 
 ### Added
 
@@ -27,6 +41,18 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
   that answers 403 while it checks the browser, and then loads the real page, is graded as usual.
 - The Accept and Reject buttons of Cookie Information banners are found, and so is any "Brug kun nødvendige" button.
   Before, the report could say "no Reject on the first layer" although the button was there, and the grade was too low.
+
+### Known limits
+
+- One page per scan: kiks opens the URL you give it and does not follow links or log in.
+- Banner buttons are found by their English or Danish text, or by the button ids and classes of common consent platforms.
+- Only the first layer of a banner is used. "Settings" or "Customise" panels are not opened, so a banner without a
+  Reject button on its first layer is graded as having none.
+- The list of known trackers is short. Anything not on it shows up as "unknown" and does not change the grade.
+- The skill has been tested on one small [test shop](test/agent/README.md), with Claude Code. Read what your agent writes
+  before you use it.
+- The banner, the cookie page and the React hook are tested in Chromium, Firefox and WebKit, but not on real phones or in
+  Safari itself. The hook is tested with React 19 only.
 
 ## 0.2.0 - 2026-12-23
 
