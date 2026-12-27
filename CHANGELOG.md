@@ -8,6 +8,8 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 - Google's advertising cookies `__gads` and `__gpi` count as tracking. Before, they were listed as unknown, so the number
   of tracking cookies was too low. A site that sets them before a choice or after Reject can get a lower grade.
+- A banner with both buttons is no longer now and then read as one without Accept. It happened when the banner appeared
+  just as kiks was looking, mostly on a busy machine, and the visit after Accept was then left out.
 
 ## 0.3.0 - 2026-12-26
 

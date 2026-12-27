@@ -64,6 +64,8 @@ export async function findBanner(page) {
   for (const frame of page.frames()) {
     accept ??= await find(frame, ACCEPT_CSS, ACCEPT_TEXT);
     reject ??= await find(frame, REJECT_CSS, REJECT_TEXT);
+    // The banner can be drawn between the two looks; then only the second one saw it.
+    if (reject && !accept) accept = await find(frame, ACCEPT_CSS, ACCEPT_TEXT);
   }
   return { accept, reject };
 }

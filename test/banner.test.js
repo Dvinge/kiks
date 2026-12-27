@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACCEPT_TEXT, REJECT_TEXT } from '../src/banner.js';
+import { ACCEPT_TEXT, findBanner, REJECT_TEXT } from '../src/banner.js';
 
 describe('banner button text', () => {
   const accept = ['Acceptér', 'Acceptér alle', 'Acceptér', 'Accepter alle cookies', 'Jeg acceptérer', 'Tillad alle'];
@@ -16,4 +16,12 @@ describe('banner button text', () => {
     expect(ACCEPT_TEXT.test(t)).toBe(false);
     expect(REJECT_TEXT.test(t)).toBe(false);
   });
+});
+
+it('finds both buttons when the banner is drawn between the look for Accept and the look for Reject', async () => {
+  let looks = 0;
+  const locator = { or: () => locator, filter: () => locator, first: () => locator, count: async () => (looks++ ? 1 : 0) };
+  const frame = { locator: () => locator, getByRole: () => locator };
+  const page = /** @type {import('playwright').Page} */ (/** @type {unknown} */ ({ frames: () => [frame] }));
+  expect(await findBanner(page)).toEqual({ accept: locator, reject: locator });
 });
