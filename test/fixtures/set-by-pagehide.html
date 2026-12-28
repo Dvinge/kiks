@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>set-by-pagehide</title>
+<h1>Items written while the page closes, as routers do with the scroll position</h1>
+<div id="banner">
+  We use cookies. <button data-choice="yes">Accept</button> <button data-choice="no">Reject</button>
+</div>
+<script>
+  const banner = document.getElementById('banner');
+  if (document.cookie.includes('consent=')) banner.remove();
+  banner.addEventListener('click', (e) => {
+    document.cookie = `consent=${e.target.dataset.choice}; max-age=3600`;
+    banner.remove();
+  });
+  addEventListener('pagehide', () => {
+    sessionStorage.setItem('scroll', '{"y":0}');
+    document.cookie = 'left=1';
+  });
+  document.addEventListener('visibilitychange', () => sessionStorage.setItem('hidden', '1'));
+</script>

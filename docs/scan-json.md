@@ -48,7 +48,7 @@ kiks can't see these writes, so they give `null`:
 
 - direct assignment, such as `localStorage.theme = 'dark'` (only `setItem` is seen)
 - cookies set inside a worker
-- writes made while the page is closing or reloading (`pagehide`)
+- writes made while a frame closes, or while the page moves to another origin (`pagehide`); a reload is fine
 
 ## No values
 

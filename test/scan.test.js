@@ -286,6 +286,15 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     expect(requests).toEqual([{ url: `http://localhost:${port}/set-by.js` }]);
     expect(JSON.stringify({ result: r, grade: grade(r) })).not.toContain('SECRET');
   });
+
+  it.concurrent('set-by-pagehide: writes made while the page reloads have a setter, and kiks leaves nothing behind', async () => {
+    const r = await scanFixture('set-by-pagehide.html');
+    const setBy = { via: 'script', urls: [`http://127.0.0.1:${port}/set-by-pagehide.html`] };
+    for (const run of [r.runs.reject, r.runs.accept]) {
+      expect(run?.cookies.find((c) => c.name === 'left')?.setBy).toEqual(setBy);
+      expect(Object.fromEntries(run?.storage.map((s) => [s.key, s.setBy]) ?? [])).toEqual({ scroll: setBy, hidden: setBy });
+    }
+  });
 });
 
 describe('scan --declared', { timeout: 60_000 }, () => {

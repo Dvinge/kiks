@@ -4,6 +4,11 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ## Unreleased
 
+### Fixed
+
+- `kiks scan --json` says who set an item that is written while the page closes or reloads (`pagehide`), such as the
+  scroll position TanStack Router keeps in `sessionStorage`. Before, its `setBy` was `null`. Grades do not change.
+
 ## 0.3.1 - 2026-12-28
 
 A small release that makes the scan more accurate and the skill more thorough. A few sites can get another grade than with
