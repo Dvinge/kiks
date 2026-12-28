@@ -42,7 +42,13 @@ storage keys of the same name.
 Loading Google Tag Manager (`googletagmanager.com`) is not tracking by itself. If the tags it loads set `_ga` or call
 `google-analytics.com`, those items count.
 
+Loading Google's ad library (Google Publisher Tag) is not tracking by itself either: `gpt.js` and the other files under
+`/tag/js/` and `/pagead/managed/` on `securepubads.g.doubleclick.net`. Every other request to `doubleclick.net`
+counts, such as one for an ad (`/gampad/ads`), and so do cookies such as `__gads`.
+
 Meta's SDK for Facebook login (`sdk.js` on `connect.facebook.net`) is not tracking either. Only the Meta Pixel counts.
+
+Cookieless analytics such as Plausible, hosted or on your own domain, is not on the list and never lowers the grade.
 
 Every other item is **unknown**: kiks lists it in the report so you can see it, and it never lowers the grade.
 A site's own session or language cookie is unknown, not tracking.

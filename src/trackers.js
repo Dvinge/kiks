@@ -11,6 +11,7 @@
  * @property {string} [domain]  With `name`: only cookies set on this domain (or a subdomain). Not used for storage.
  * @property {string} [host]    Request host; subdomains match too.
  * @property {RegExp} [path]    With `host`: the request path must match this.
+ * @property {RegExp} [except]  With `host`: requests whose host and path together match this do not count.
  */
 
 /** @type {Tracker[]} */
@@ -24,7 +25,13 @@ export const TRACKERS = [
   // Not `__eoi`: Google lists it as security only (https://business.safety.google/adscookies/).
   { provider: 'Google Ads', category: 'advertising', name: /^__(gads|gpi)$/ },
   { provider: 'Google Ads', category: 'advertising', name: /^(IDE|test_cookie)$/, domain: 'doubleclick.net' },
-  { provider: 'Google Ads', category: 'advertising', host: 'doubleclick.net' },
+  // Not the ad library's own files (Google Publisher Tag): loading them asks for no ad.
+  {
+    provider: 'Google Ads',
+    category: 'advertising',
+    host: 'doubleclick.net',
+    except: /^securepubads\.g\.doubleclick\.net\/(tag\/js|pagead\/managed)\//,
+  },
   { provider: 'Google Ads', category: 'advertising', host: 'googleadservices.com' },
   { provider: 'Meta', category: 'advertising', name: /^_fb[pc]$/ },
   // Only the Pixel: the same host serves the SDK for Facebook login.
@@ -90,7 +97,11 @@ export function matchName(name, domain, trackers = TRACKERS) {
 export function matchRequest(url, trackers = TRACKERS) {
   const { hostname, pathname } = new URL(url);
   return trackers.find(
-    (t) => t.host && onDomain(hostname, t.host) && (!t.path || t.path.test(pathname)),
+    (t) =>
+      t.host &&
+      onDomain(hostname, t.host) &&
+      (!t.path || t.path.test(pathname)) &&
+      !t.except?.test(hostname + pathname),
   );
 }
 

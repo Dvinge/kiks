@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ad-library</title>
+<h1>Loads the files of Google's ad library; asks for an ad only with "?ads"</h1>
+<!-- Port 1 is blocked by the browser, so these requests are seen but never leave the machine. -->
+<script src="https://securepubads.g.doubleclick.net:1/tag/js/gpt.js"></script>
+<script src="https://securepubads.g.doubleclick.net:1/pagead/managed/js/gpt/m202612150101/pubads_impl.js"></script>
+<script>
+  const ads = 'https://securepubads.g.doubleclick.net:1';
+  fetch(`${ads}/pagead/managed/dict/m202612170101/gpt`).catch(() => {});
+  if (location.search === '?ads') fetch(`${ads}/gampad/ads?iu=/1/front`).catch(() => {});
+</script>

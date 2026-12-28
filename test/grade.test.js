@@ -179,6 +179,23 @@ describe('trackers', () => {
     }
   });
 
+  it("matches Google's ad requests, not the files of the ad library", () => {
+    const ads = 'https://securepubads.g.doubleclick.net';
+    for (const path of ['tag/js/gpt.js', 'pagead/managed/js/gpt/m202612150101/pubads_impl.js?cb=1', 'pagead/managed/dict/m202612170101/gpt']) {
+      expect(matchRequest(`${ads}/${path}`)).toBeUndefined();
+    }
+    for (const url of [
+      `${ads}/gampad/ads?iu=/tag/js/`,
+      `${ads}/pcs/view`,
+      `${ads}/x/tag/js/gpt.js`,
+      'https://cm.g.doubleclick.net/pixel',
+      'https://ad.doubleclick.net/favicon.ico',
+      'https://ad.doubleclick.net/tag/js/gpt.js',
+    ]) {
+      expect(matchRequest(url)?.provider).toBe('Google Ads');
+    }
+  });
+
   it('matches request hosts and paths, including subdomains', () => {
     expect(matchRequest('https://www.facebook.com/tr?id=1')?.provider).toBe('Meta');
     expect(matchRequest('https://www.facebook.com/plugins/like.php')).toBeUndefined();

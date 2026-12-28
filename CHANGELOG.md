@@ -6,6 +6,9 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Fixed
 
+- Loading Google's ad library (`gpt.js` and its own files) no longer counts as tracking. Every other request to
+  `doubleclick.net`, such as one for an ad, still does. A site that only loads the library before a choice or after Reject
+  can get a better grade: A or B instead of C.
 - Google's advertising cookies `__gads` and `__gpi` count as tracking. Before, they were listed as unknown, so the number
   of tracking cookies was too low. A site that sets them before a choice or after Reject can get a lower grade.
 - A banner with both buttons is no longer now and then read as one without Accept. It happened when the banner appeared

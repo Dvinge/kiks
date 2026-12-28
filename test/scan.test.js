@@ -170,6 +170,16 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     expect(grade(r).lines[0]).toBe('a consent tool loaded (Cookiebot), but kiks could not find its buttons');
   });
 
+  it.concurrent.each([
+    ['', 'A', 'no tracking cookies, storage or requests'],
+    ['?ads', 'C', 'sends requests to Google Ads'],
+  ])('ad-library%s: only an ad request lowers the grade, giving %s', async (query, expected, before) => {
+    const r = await scanFixture(`ad-library.html${query}`);
+    expect(r.runs.before.requests).toHaveLength(query ? 4 : 3);
+    expect(grade(r).grade).toBe(expected);
+    expect(grade(r).lines).toContain(`before you click anything: ${before}`);
+  });
+
   it.concurrent('banner-ja-nej: "Ja til cookies" and "Nej til cookies" are found, all three visits run', async () => {
     const r = await scanFixture('banner-ja-nej.html');
     expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
