@@ -1,6 +1,6 @@
 {
   "name": "kiks",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "See what your website stores before a visitor says yes: a cookie scanner and banner.",
   "license": "MIT",
   "author": "Kasper Dvinge",

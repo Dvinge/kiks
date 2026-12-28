@@ -4,6 +4,21 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ## Unreleased
 
+## 0.3.1 - 2026-12-28
+
+A small release that makes the scan more accurate and the skill more thorough. A few sites can get another grade than with
+0.3.0, although the site is the same:
+
+- Lower: a site that sets Google's advertising cookies `__gads` or `__gpi` before a choice or after Reject.
+- Better: a site that only loads Google's ad library before a choice or after Reject, without asking for an ad.
+
+The [known limits](#known-limits) are the same as in 0.3.0.
+
+```sh
+npx playwright install chromium
+npx github:Dvinge/kiks#v0.3.1 scan example.com --card card.png
+```
+
 ### Changed
 
 - The [skill](skills/kiks/SKILL.md) also searches your code for cookies and storage keys the scan can't see, such as those

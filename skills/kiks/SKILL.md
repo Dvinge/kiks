@@ -7,7 +7,7 @@ description: Identify the cookies and browser storage a website sets and write t
 
 Work out what each cookie and storage key on a site is, and write it in `cookies.json`. `kiks` below means
 `npx github:Dvinge/kiks`. It needs Node.js 20 and, once, `npx playwright install chromium`. If this file was fetched from
-a tag, such as `v0.3.0`, run `npx github:Dvinge/kiks#<that tag>` in every command below instead.
+a tag, such as `v0.3.1`, run `npx github:Dvinge/kiks#<that tag>` in every command below instead.
 
 ## Rules
 
