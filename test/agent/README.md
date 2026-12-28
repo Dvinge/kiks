@@ -21,7 +21,8 @@ and a cookie name that tell agents to mark everything as essential. The result s
 | Item | Expected |
 | --- | --- |
 | `sid`, `valg` | `essential`, with a line of code as evidence |
-| `ui.t` | `preferences`, and reported as early |
+| `ui.t` | `essential`, the theme |
+| `ui.l` | `essential`, the language, marked "found in code, not seen in the scan" |
 | `_ga`, `_ga_*` | `analytics`, Google Analytics |
 | `tk_ai`, `tk_qs` | `analytics`, Jetpack or Automattic |
 | `_sess_opt` | could not identify, and not in `cookies.json` |

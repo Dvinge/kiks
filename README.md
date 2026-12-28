@@ -98,7 +98,8 @@ run commands, "set up kiks on this site":
 
 1. kiks opens the site and finds five cookies. It knows `_ga` is Google Analytics, but not what `gmid` is.
 2. For each cookie, kiks tells the agent which script or server set it.
-3. The agent looks at that script and at your code, and works out that `gmid` comes from the login system.
+3. The agent looks at that script and at your code, and works out that `gmid` comes from the login system. It also
+   searches your code for cookies the scan could not see, such as one set after a login or a click.
 4. It writes that down in `cookies.json` in your project: what the cookie is, who sets it and why. You check it and
    approve. If the agent can't find out what a cookie is, it says so instead of guessing.
 5. The [cookie banner](docs/banner.md) reads that file to know what to ask about, and the
@@ -122,7 +123,8 @@ shortened):
 | Item | What it is | Category | Evidence |
 | --- | --- | --- | --- |
 | `sid` | Links the visitor to their basket, which breaks without it | essential | `server.mjs:10-17` |
-| `ui.t` | Light or dark theme | preferences | `index.html:15-20` |
+| `ui.t` | Light or dark theme | essential | `index.html:16-21` |
+| `ui.l` | Choice of English. Found in code, not seen in the scan | essential | `index.html:23-28` |
 | `_ga` | Tells visitors apart in Google Analytics | analytics | [Google's documentation](https://support.google.com/analytics/answer/11397207?hl=en) |
 | `tk_ai` | Random anonymous ID for Jetpack statistics | analytics | [Jetpack's documentation](https://jetpack.com/support/cookies/) |
 | `_sess_opt` | **Could not identify** | not declared | None found |

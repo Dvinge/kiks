@@ -4,6 +4,16 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ## Unreleased
 
+### Changed
+
+- The [skill](skills/kiks/SKILL.md) also searches your code for cookies and storage keys the scan can't see, such as those
+  set behind a login or a click. They are marked "found in code, not seen in the scan" in the agent's summary.
+- The skill and [docs/cookies-json.md](docs/cookies-json.md) say how to class the visitor's cookie choice and state such as
+  scroll position, theme, language and login session: `essential`. Before, the skill put theme and language under
+  `preferences`.
+- The skill tells the agent to run the kiks version from the same tag as the skill file, and that third-party requests are
+  in the scan report, not in `cookies.json`.
+
 ### Fixed
 
 - Loading Google's ad library (`gpt.js` and its own files) no longer counts as tracking. Every other request to

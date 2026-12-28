@@ -6,6 +6,7 @@
 <p>Kurv: {{COUNT}} varer</p>
 <form method="post" action="/basket"><button>Læg en kop i kurven</button></form>
 <button id="theme">Skift tema</button>
+<button id="lang">English</button>
 <div id="banner" hidden>
   <p>Vi bruger cookies til statistik.</p>
   <button id="yes">Accepter alle</button>
@@ -18,6 +19,15 @@
   }
   setTheme(localStorage.getItem('ui.t') ?? 'light');
   document.getElementById('theme').onclick = () => setTheme(localStorage.getItem('ui.t') === 'dark' ? 'light' : 'dark');
+
+  if (/(?:^|; )ui\.l=en/.test(document.cookie)) {
+    document.documentElement.lang = 'en';
+    document.querySelector('h1').textContent = 'Cups and mugs';
+  }
+  document.getElementById('lang').onclick = () => {
+    document.cookie = `ui.l=en; path=/; max-age=${365 * 86400}`;
+    location.reload();
+  };
 
   function load(src) {
     const s = document.createElement('script');

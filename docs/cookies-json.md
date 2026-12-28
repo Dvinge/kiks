@@ -59,6 +59,14 @@ Each item:
 | `lifetime` | yes | How long it lives, in words: `1 year`, `session`, `until cleared`. |
 | `purpose` | yes | What it is for, one short text per language code: `{ "en": "...", "da": "..." }`. English is required; add more languages as you like (`de`, `pt-BR`). |
 
+Which category:
+
+- The record of the visitor's cookie choice is `essential`.
+- State the page needs to work as the visitor expects is `essential`: scroll position, theme, language, login session.
+  You can still list a theme or a language as `preferences` if you want to ask first, as
+  [examples/cookies.json](../examples/cookies.json) does.
+- When in doubt about something that measures or identifies the visitor, pick the category that needs consent.
+
 The same name may appear once per kind: a `theme` cookie and a `theme` localStorage key are two items.
 
 ## Check it
@@ -108,7 +116,8 @@ The report ends with what differs. This is one of the test pages in this repo:
 - **undeclared**: found on the page, but not in the file. Add it to the file, or remove it from the site.
 - **early**: declared with any category except `essential`, but there before a choice or after Reject. Set it only after
   a yes, or correct its category if it really is essential.
-- **unseen**: in the file, but not found. For information only: a scan opens one page and does not log in.
+- **unseen**: in the file, but not found. For information only: a scan opens one page and does not log in, so keys set
+  behind a login, a click or on another page are listed here.
 
 The exit code is `1` when something is undeclared or early, also when the grade is A, so you can run the command again
 to check that you are done. A file that is not valid gives the same messages as `kiks validate`, and exit code `2`
