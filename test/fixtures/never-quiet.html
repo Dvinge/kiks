@@ -1,0 +1,8 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>never-quiet</title>
+<h1>Sends a request every 200 ms, forever, and sets _ga 5 s after load</h1>
+<script>
+  setInterval(() => fetch('/pixel.gif', { cache: 'no-store' }), 200);
+  addEventListener('load', () => setTimeout(() => (document.cookie = '_ga=GA1.1.1.1; max-age=3600'), 5000));
+</script>

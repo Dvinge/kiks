@@ -1,0 +1,7 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>stuck</title>
+<h1>A script that never ends, from 100 ms after load</h1>
+<script>
+  addEventListener('load', () => setTimeout(() => { for (;;); }, 100));
+</script>

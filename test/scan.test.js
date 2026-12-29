@@ -153,6 +153,17 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     expect(grade(r).grade).toBe('A');
   });
 
+  it.concurrent('never-quiet: a page that keeps sending requests does not hold up the scan', async () => {
+    const start = Date.now();
+    const r = await scan(`http://127.0.0.1:${port}/never-quiet.html`); // the default waits, as in the CLI
+    expect(Date.now() - start).toBeLessThan(28_000); // the page-load timeout alone is 30 s
+    expect(cookies(r.runs.before)).toEqual(['_ga']);
+  });
+
+  it.concurrent('stuck: a page whose own script never ends gives an error', async () => {
+    await expect(scanFixture('stuck.html')).rejects.toThrow('the page stopped responding');
+  });
+
   it.concurrent('banner-returns: the choice was not saved, so both visits are "not tested"', async () => {
     const r = await scanFixture('banner-returns.html');
     expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });

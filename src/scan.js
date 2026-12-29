@@ -28,7 +28,7 @@ export const sameSite = (domain, pageHost) => site(domain.replace(/^\./, '').toL
 /**
  * @typedef {object} ScanOptions
  * @property {number} [timeoutMs]  Per page load and per click. Default 30 s.
- * @property {number} [settleMs]   Extra wait after the network is idle, for late scripts. Default 2 s.
+ * @property {number} [settleMs]   Extra wait after the network is idle (or IDLE_MS is over), for late scripts. Default 2 s.
  * @property {number} [bannerMs]   How long to keep looking for a banner after that. Default 4 s; at least 10 s when a
  *                                 consent platform loaded or the visit must click a button the first visit found.
  */
@@ -44,8 +44,14 @@ const PLATFORM_BANNER_MS = 10_000;
 const BROKEN_CONNECTION =
   /ERR_(NETWORK_CHANGED|INTERNET_DISCONNECTED|NETWORK_IO_SUSPENDED|CONNECTION_(RESET|CLOSED|ABORTED|TIMED_OUT)|TIMED_OUT|ADDRESS_UNREACHABLE|EMPTY_RESPONSE)\b/;
 
+/** The longest wait for a quiet network after the page has loaded. Some pages never go quiet (polling, live chat). */
+const IDLE_MS = 10_000;
+
 /** The longest wait for a choice to be saved, for pages that keep a request open after the click. */
 const SAVE_MS = 10_000;
+
+/** How long the page gets to answer a look at it. Only a page that hangs needs more than a moment. */
+const ANSWER_MS = 30_000;
 
 /** How long an error page gets to move on by itself: a browser check answers 403 first, then loads the real page. */
 const BROWSER_CHECK_MS = 10_000;
@@ -165,7 +171,7 @@ async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs },
         await page.waitForEvent('load', { predicate: () => status < 400, timeout: BROWSER_CHECK_MS }).catch(() => {});
         failOnErrorPage();
       }
-      await settle(page, timeoutMs, settleMs);
+      await settle(page, settleMs);
     };
     await open(() => page.goto(url, { waitUntil: 'load' }));
 
@@ -174,7 +180,7 @@ async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs },
     const buttons = await waitForBanner(page, click || platform ? Math.max(bannerMs, PLATFORM_BANNER_MS) : bannerMs);
     failOnErrorPage(); // the page can also move to an error page later
     const found = !!(buttons.accept || buttons.reject);
-    const notice = !found && (await hasCookieNotice(page));
+    const notice = !found && (await answer(hasCookieNotice(page)));
     const banner = { found, accept: !!buttons.accept, reject: !!buttons.reject, platform, notice };
     if (click) {
       const button = buttons[click];
@@ -193,6 +199,20 @@ async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs },
   } finally {
     await context.close();
   }
+}
+
+/**
+ * The result of a look at the page, or an error when the page does not answer. Playwright has no time limit for this,
+ * and a page never answers while a script on it, or in one of its iframes, runs without end.
+ * @template T
+ * @param {Promise<T>} look
+ * @returns {Promise<T>}
+ */
+function answer(look) {
+  const tooLate = setTimeout(ANSWER_MS, undefined, { ref: false }).then(() => {
+    throw new Error('the page stopped responding, so there is no grade (a script on it may never end)');
+  });
+  return Promise.race([look, tooLate]);
 }
 
 /**
@@ -221,7 +241,7 @@ async function waitForQuiet(page, pending, quietMs) {
 async function waitForBanner(page, ms, only) {
   const deadline = Date.now() + ms;
   for (;;) {
-    const buttons = await findBanner(page);
+    const buttons = await answer(findBanner(page));
     if ((only ? buttons[only] : buttons.accept || buttons.reject) || Date.now() >= deadline) return buttons;
     await page.waitForTimeout(250);
   }
@@ -230,12 +250,10 @@ async function waitForBanner(page, ms, only) {
 /**
  * Wait for the network to go quiet and a little longer.
  * @param {Page} page
- * @param {number} timeoutMs
  * @param {number} settleMs
  */
-async function settle(page, timeoutMs, settleMs) {
-  // Some pages never go idle (polling, live chat); record what is there after the timeout.
-  await page.waitForLoadState('networkidle', { timeout: timeoutMs }).catch(() => {});
+async function settle(page, settleMs) {
+  await page.waitForLoadState('networkidle', { timeout: IDLE_MS }).catch(() => {});
   await page.waitForTimeout(settleMs);
 }
 
@@ -261,12 +279,13 @@ async function record(page, requests, setters) {
     setBy: setters.cookie(c.name, c.domain),
     valueShape: valueShape(c.value),
   }));
-  const entries = await page
+  const read = page
     .evaluate(() => [
       ...Object.entries(localStorage).map(([key, value]) => ({ key, value, area: /** @type {const} */ ('local') })),
       ...Object.entries(sessionStorage).map(([key, value]) => ({ key, value, area: /** @type {const} */ ('session') })),
     ])
     .catch(() => []); // storage can be blocked, e.g. on an error page
+  const entries = await answer(read);
   const storage = entries.map(({ key, value, area }) => ({
     key,
     area,

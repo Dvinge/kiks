@@ -6,6 +6,10 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Fixed
 
+- Scans of sites that never stop sending requests are faster: kiks waits at most 10 seconds after the page has loaded for
+  the network to go quiet. Before, it waited 30 seconds per page load.
+- A scan no longer hangs when a script on the page or in an iframe never ends. After 30 seconds without an answer from the
+  page it stops with an error (exit code 2).
 - `kiks scan --json` says who set an item that is written while the page closes or reloads (`pagehide`), such as the
   scroll position TanStack Router keeps in `sessionStorage`. Before, its `setBy` was `null`. Grades do not change.
 - "Accept selected" on a Cookie Information banner is no longer taken for Reject. A site with that button but no Reject on

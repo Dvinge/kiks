@@ -67,8 +67,9 @@ you can check them, but never lower the grade.
   what is on the site but not in the file (`undeclared`), what is there without a yes although the file says it needs one
   (`early`), and what is in the file but was not found (`unseen`). It never changes the grade.
 - Exit code: `0` for grade A, B or C, `1` for D or F (so a CI step fails), `2` when the scan could not run (bad URL,
-  site not reachable, timeout), the page [did not load fully](docs/grading.md#when-the-page-did-not-load-fully) or the
-  site [answered with an error](docs/grading.md#when-the-site-answered-with-an-error) such as 403 or 404, with the reason
+  site not reachable, timeout, a page that stops responding), the page
+  [did not load fully](docs/grading.md#when-the-page-did-not-load-fully) or the site
+  [answered with an error](docs/grading.md#when-the-site-answered-with-an-error) such as 403 or 404, with the reason
   on stderr. With `--declared` it is also `1` when something is undeclared or early, and `2` when the file is
   not valid.
 - Colour only when the output is a terminal. Set `NO_COLOR=1` to turn it off.
@@ -138,12 +139,12 @@ kiks itself uses no AI and needs no API key. Scanning and grading work without a
 The scan finds the banner's Accept and Reject buttons by their text (English and Danish) and by the button ids and
 classes of common consent platforms (Cookiebot, OneTrust, CookieYes, Didomi, Usercentrics, cookieconsent, Cookie
 Information), also inside iframes.
-Each visit uses a fresh browser profile, waits for the network to go quiet and two more seconds, and records what is
-left: cookies (with first or third party and expiry), localStorage and sessionStorage keys, and requests to other
-sites. After a click it waits for the site to save the choice (no request open for two seconds, at most ten seconds),
-reloads the page and records again. If the button it clicked is back after the reload, the choice was not saved and the
-report says "not tested" for that visit. Banners often appear late, so kiks keeps looking for one
-for 4 more seconds, and for up to 10 seconds when a consent platform's script loaded. If a consent platform loaded or
+Each visit uses a fresh browser profile, waits for the network to go quiet (at most ten seconds after the page has
+loaded) and two more seconds, and records what is left: cookies (with first or third party and expiry), localStorage and
+sessionStorage keys, and requests to other sites. After a click it waits for the site to save the choice (no request
+open for two seconds, at most ten seconds), reloads the page and records again. If the button it clicked is back after
+the reload, the choice was not saved and the report says "not tested" for that visit. Banners often appear late, so kiks
+keeps looking for one for 4 more seconds, and for up to 10 seconds when a consent platform's script loaded. If a consent platform loaded or
 a cookie notice seems to be on the page, but kiks finds no buttons, the report says so instead of "no banner".
 
 ## What it does
