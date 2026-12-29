@@ -8,6 +8,9 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 - `kiks scan --json` says who set an item that is written while the page closes or reloads (`pagehide`), such as the
   scroll position TanStack Router keeps in `sessionStorage`. Before, its `setBy` was `null`. Grades do not change.
+- "Accept selected" on a Cookie Information banner is no longer taken for Reject. A site with that button but no Reject on
+  the first layer now gets at most B; before, it could get A.
+- A button that says "Kun påkrævede" ("only required") counts as Reject.
 
 ## 0.3.1 - 2026-12-28
 

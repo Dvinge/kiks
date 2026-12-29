@@ -202,6 +202,23 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     },
   );
 
+  it.concurrent('banner-selected: Reject is "Kun påkrævede", not "Accepter valgte" with the same class', async () => {
+    const r = await scanFixture('banner-selected.html');
+    expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });
+    expect(cookies(r.runs.reject)).toEqual(['clicked-necessary']);
+    expect(cookies(r.runs.accept)).toEqual(['_ga', 'clicked-all']);
+    expect(grade(r).grade).toBe('A');
+  });
+
+  it.concurrent('banner-selected: "Accepter valgte" without a Reject button is no Reject', async () => {
+    const r = await scanFixture('banner-selected.html?two');
+    expect(r.banner).toEqual({ found: true, accept: true, reject: false, platform: null, notice: false });
+    expect(r.runs.reject).toBeNull();
+    expect(cookies(r.runs.accept)).toEqual(['_ga', 'clicked-all']);
+    expect(grade(r).grade).toBe('B');
+    expect(grade(r).lines).toContain('banner found with Accept, but no Reject on the first layer');
+  });
+
   it.concurrent.each(['bar', 'dialog', 'named', 'shadow', 'frame'])(
     'notice-unread: a cookie notice with unknown buttons (%s) is never "none needed"',
     async (kind) => {

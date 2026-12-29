@@ -10,7 +10,7 @@
 export const ACCEPT_TEXT =
   /^(accept|allow|accept(e|é|e\u0301)r|tillad|godkend)( all| alle)?( cookies)?$|^(ok|okay|i agree|jeg accept(e|é|e\u0301)rer|ja tak)$|^(ja( tak)? til|yes to)( alle| all)? cookies$/i;
 export const REJECT_TEXT =
-  /^(reject|decline|deny|refuse|afvis)( all| alle)?( cookies)?$|^((brug )?kun nødvendige|only necessary|necessary only)( cookies)?$|^nej tak$|^(nej( tak)? til|no to)( alle| all)? cookies$/i;
+  /^(reject|decline|deny|refuse|afvis)( all| alle)?( cookies)?$|^((brug )?kun (nødvendige|påkrævede)|only necessary|necessary only)( cookies)?$|^nej tak$|^(nej( tak)? til|no to)( alle| all)? cookies$/i;
 
 // Buttons of common consent platforms, for when the text is something else ("Ja tak", "Nej tak").
 const ACCEPT_CSS = [
@@ -30,7 +30,7 @@ const REJECT_CSS = [
   '#didomi-notice-disagree-button',
   '[data-testid="uc-deny-all-button"]',
   '#cc-main [data-role="necessary"]',
-  '.coi-banner__decline',
+  '.coi-banner__decline:not(#updateButton)', // its "Accept selected" button has the same class
 ].join(', ');
 
 /**

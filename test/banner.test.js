@@ -8,7 +8,8 @@ describe('banner button text', () => {
   const reject = ['Afvis', 'Afvis alle', 'Kun nødvendige', 'Nej tak', 'Reject all', 'Deny'];
   reject.push('Nej til cookies', 'Nej tak til cookies', 'No to cookies');
   reject.push('Brug kun nødvendige', 'Brug kun nødvendige cookies');
-  const neither = ['Luk', 'Fortsæt', 'Tilpas', 'Indstillinger', 'Tillad udvalgte', 'Nej', 'Ja', 'Læs mere om cookies'];
+  reject.push('Kun påkrævede', 'Kun påkrævede cookies');
+  const neither = ['Accepter valgte', 'Luk', 'Fortsæt', 'Tilpas', 'Indstillinger', 'Tillad udvalgte', 'Nej', 'Ja', 'Læs mere om cookies'];
 
   it.each(accept)('accept: %s', (t) => expect(ACCEPT_TEXT.test(t)).toBe(true));
   it.each(reject)('reject: %s', (t) => expect(REJECT_TEXT.test(t)).toBe(true));
