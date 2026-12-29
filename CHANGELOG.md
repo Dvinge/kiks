@@ -11,6 +11,12 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 - "Accept selected" on a Cookie Information banner is no longer taken for Reject. A site with that button but no Reject on
   the first layer now gets at most B; before, it could get A.
 - A button that says "Kun påkrævede" ("only required") counts as Reject.
+- An ad request to `googlesyndication.com` (`/gampad/ads`) counts as Google Ads, as it already did on `doubleclick.net`.
+  Google's ad library can use either host. A site that asks for ads there before a choice or after Reject can get a lower
+  grade: C instead of A or B.
+- Adobe (cookies `AMCV_*`, `s_ecid`, `demdex`, requests to `demdex.net`) and Adform (cookie `uid` on `adform.net`,
+  requests to `track.adform.net` and `adx.adform.net`) count as tracking. Before, they were listed as unknown. A site that
+  uses them before a choice or after Reject can get a lower grade.
 
 ## 0.3.1 - 2026-12-28
 

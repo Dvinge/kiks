@@ -196,6 +196,32 @@ describe('trackers', () => {
     }
   });
 
+  it("matches only the ad request on Google's second ad host", () => {
+    const ads = 'https://pagead2.googlesyndication.com';
+    expect(matchRequest(`${ads}/gampad/ads?iu=/1/front`)?.provider).toBe('Google Ads');
+    for (const path of ['tag/js/gpt.js', 'pagead/managed/js/gpt/m202612150101/pubads_impl.js', 'bg/abc.js', 'safeframe/1-0-45/html/container.html', 'x/gampad/ads']) {
+      expect(matchRequest(`${ads}/${path}`)).toBeUndefined();
+    }
+  });
+
+  it("matches Adobe's visitor ID cookies and ID service", () => {
+    for (const name of ['AMCV_1FD6776A524453CC0A490D44%40AdobeOrg', 'AMCV_1FD6776A524453CC0A490D44@AdobeOrg', 's_ecid']) {
+      expect(matchName(name, '.example.com')).toMatchObject({ provider: 'Adobe', category: 'analytics' });
+    }
+    expect(matchName('demdex', '.demdex.net')?.provider).toBe('Adobe');
+    expect(matchRequest('https://dpm.demdex.net/id?d_visid_ver=5.5.0')?.provider).toBe('Adobe');
+    expect(matchName('demdex', '.example.com')).toBeUndefined();
+    expect(matchName('AMCVS_1FD6776A524453CC0A490D44%40AdobeOrg', '.example.com')).toBeUndefined();
+  });
+
+  it("matches Adform's ID cookie on its own domain only, and its tracking hosts", () => {
+    expect(matchName('uid', '.adform.net')).toMatchObject({ provider: 'Adform', category: 'advertising' });
+    for (const domain of ['.example.com', 'notadform.net', undefined]) expect(matchName('uid', domain)).toBeUndefined();
+    expect(matchName('C', '.adform.net')).toBeUndefined();
+    for (const host of ['track', 'adx']) expect(matchRequest(`https://${host}.adform.net/x`)?.provider).toBe('Adform');
+    expect(matchRequest('https://site.adform.net/')).toBeUndefined();
+  });
+
   it('matches request hosts and paths, including subdomains', () => {
     expect(matchRequest('https://www.facebook.com/tr?id=1')?.provider).toBe('Meta');
     expect(matchRequest('https://www.facebook.com/plugins/like.php')).toBeUndefined();

@@ -180,6 +180,13 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     expect(grade(r).lines).toContain(`before you click anything: ${before}`);
   });
 
+  it.concurrent("banner-reject-ads: an ad request on Google's second ad host after Reject gives C", async () => {
+    const g = grade(await scanFixture('banner-reject-ads.html'));
+    expect(g.grade).toBe('C');
+    expect(g.lines).toContain('before you click anything: no tracking cookies, storage or requests');
+    expect(g.lines).toContain('after Reject: sends requests to Google Ads');
+  });
+
   it.concurrent('banner-ja-nej: "Ja til cookies" and "Nej til cookies" are found, all three visits run', async () => {
     const r = await scanFixture('banner-ja-nej.html');
     expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });

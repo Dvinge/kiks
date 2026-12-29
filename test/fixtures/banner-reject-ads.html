@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>banner-reject-ads</title>
+<h1>Asks Google for an ad after Reject</h1>
+<div id="banner" hidden>
+  <p>Vi bruger cookies.</p>
+  <button id="yes">Accepter alle</button>
+  <button id="no">Afvis alle</button>
+</div>
+<script>
+  const consent = document.cookie.match(/consent=(\w+)/)?.[1];
+  if (!consent) document.getElementById('banner').hidden = false;
+  // Port 1 is blocked by the browser, so the request is seen but never leaves the machine.
+  if (consent === 'necessary') fetch('https://pagead2.googlesyndication.com:1/gampad/ads?iu=/1/front').catch(() => {});
+  document.getElementById('yes').onclick = () => { document.cookie = 'consent=all; max-age=3600'; };
+  document.getElementById('no').onclick = () => { document.cookie = 'consent=necessary; max-age=3600'; };
+</script>

@@ -32,6 +32,8 @@ export const TRACKERS = [
     host: 'doubleclick.net',
     except: /^securepubads\.g\.doubleclick\.net\/(tag\/js|pagead\/managed)\//,
   },
+  // Only the ad request: the same host serves the ad library's own files.
+  { provider: 'Google Ads', category: 'advertising', host: 'googlesyndication.com', path: /^\/gampad\/ads$/ },
   { provider: 'Google Ads', category: 'advertising', host: 'googleadservices.com' },
   { provider: 'Meta', category: 'advertising', name: /^_fb[pc]$/ },
   // Only the Pixel: the same host serves the SDK for Facebook login.
@@ -53,6 +55,16 @@ export const TRACKERS = [
   { provider: 'LinkedIn', category: 'advertising', host: 'linkedin.com', path: /^\/px/ },
   { provider: 'TikTok', category: 'advertising', name: /^_ttp$/ },
   { provider: 'TikTok', category: 'advertising', host: 'analytics.tiktok.com' },
+  // The visitor ID cookies (https://experienceleague.adobe.com/en/docs/core-services/interface/data-collection/cookies/experience-cloud).
+  // Not `AMCVS_*`: it only says that a session has started.
+  { provider: 'Adobe', category: 'analytics', name: /^AMCV_.+(@|%40)AdobeOrg$/ },
+  { provider: 'Adobe', category: 'analytics', name: /^s_ecid$/ },
+  { provider: 'Adobe', category: 'advertising', name: /^demdex$/, domain: 'demdex.net' },
+  { provider: 'Adobe', category: 'advertising', host: 'demdex.net' },
+  // Not the cookie `C`: it says if cookies are accepted or opted out of (https://site.adform.com/privacy-center/adform-cookies/).
+  { provider: 'Adform', category: 'advertising', name: /^uid$/, domain: 'adform.net' },
+  { provider: 'Adform', category: 'advertising', host: 'track.adform.net' },
+  { provider: 'Adform', category: 'advertising', host: 'adx.adform.net' },
 ];
 
 /**
