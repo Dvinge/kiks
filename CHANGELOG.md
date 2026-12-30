@@ -23,6 +23,9 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 - Adobe (cookies `AMCV_*`, `s_ecid`, `demdex`, requests to `demdex.net`) and Adform (cookie `uid` on `adform.net`,
   requests to `track.adform.net` and `adx.adform.net`) count as tracking. Before, they were listed as unknown. A site that
   uses them before a choice or after Reject can get a lower grade.
+- The Google Ads measurement ping (`/ccm/collect` on `googlesyndication.com`) and Adform's cookie sync
+  (`cm.adform.net/cookie`, `c1.adform.net/serving/cookie/match`) count as tracking. Before, they were listed as unknown. A
+  site that sends one of them before a choice or after Reject now gets C where it could get A.
 
 ## 0.3.1 - 2026-12-28
 

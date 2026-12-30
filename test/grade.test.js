@@ -204,6 +204,14 @@ describe('trackers', () => {
     }
   });
 
+  it('matches the Google Ads measurement ping, not a library file on the same host', () => {
+    const ads = 'https://pagead2.googlesyndication.com';
+    expect(matchRequest(`${ads}/ccm/collect?en=page_view`)).toMatchObject({ provider: 'Google Ads', category: 'advertising' });
+    for (const path of ['pagead/managed/js/gpt/m202612150101/pubads_impl.js', 'ccm/collect.js', 'x/ccm/collect']) {
+      expect(matchRequest(`${ads}/${path}`)).toBeUndefined();
+    }
+  });
+
   it("matches Adobe's visitor ID cookies and ID service", () => {
     for (const name of ['AMCV_1FD6776A524453CC0A490D44%40AdobeOrg', 'AMCV_1FD6776A524453CC0A490D44@AdobeOrg', 's_ecid']) {
       expect(matchName(name, '.example.com')).toMatchObject({ provider: 'Adobe', category: 'analytics' });
@@ -220,6 +228,15 @@ describe('trackers', () => {
     expect(matchName('C', '.adform.net')).toBeUndefined();
     for (const host of ['track', 'adx']) expect(matchRequest(`https://${host}.adform.net/x`)?.provider).toBe('Adform');
     expect(matchRequest('https://site.adform.net/')).toBeUndefined();
+  });
+
+  it("matches Adform's cookie sync, not other paths on the same hosts", () => {
+    for (const url of ['cm.adform.net/cookie?redirect_url=x', 'c1.adform.net/serving/cookie/match?party=1', 'c1.adform.net/serving/cookie/match/?party=1']) {
+      expect(matchRequest(`https://${url}`)).toMatchObject({ provider: 'Adform', category: 'advertising' });
+    }
+    for (const url of ['cm.adform.net/', 'cm.adform.net/cookies.js', 'c1.adform.net/serving/scripts/x.js', 'c1.adform.net/cookie']) {
+      expect(matchRequest(`https://${url}`)).toBeUndefined();
+    }
   });
 
   it('matches request hosts and paths, including subdomains', () => {

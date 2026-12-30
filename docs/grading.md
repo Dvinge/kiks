@@ -26,7 +26,7 @@ Each entry names the provider and a category (analytics or advertising). Example
 | cookies `_ga`, `_ga_*`, `_gid`, `_gat*` | Google Analytics |
 | requests to `google-analytics.com`, `analytics.google.com` | Google Analytics |
 | cookies `_gcl_*`, `__gads`, `__gpi`; `IDE` and `test_cookie` on `doubleclick.net` | Google Ads |
-| requests to `doubleclick.net`, `googleadservices.com`, and to `/gampad/ads` on `googlesyndication.com` | Google Ads |
+| requests to `doubleclick.net`, `googleadservices.com`, and to `/gampad/ads` and `/ccm/collect` on `googlesyndication.com` | Google Ads |
 | cookies `_fbp`, `_fbc`; requests to `facebook.com/tr`, and to `fbevents.js` and `/signals/` on `connect.facebook.net` | Meta |
 | cookies `_pk_id`, `_pk_ses`, `_pk_cvar`, `_pk_ref`, also with a suffix (`_pk_id.1.608e`) | Matomo |
 | cookies `nmstat`, `siteimproveses`; requests to `siteimproveanalytics.com`, `siteimproveanalytics.io` | Siteimprove |
@@ -36,7 +36,7 @@ Each entry names the provider and a category (analytics or advertising). Example
 | requests to `px.ads.linkedin.com`, `linkedin.com/px` | LinkedIn |
 | cookie `_ttp`; requests to `analytics.tiktok.com` | TikTok |
 | cookies `AMCV_*@AdobeOrg`, `s_ecid`; `demdex` on `demdex.net`; requests to `demdex.net` | Adobe |
-| cookie `uid` on `adform.net`; requests to `track.adform.net`, `adx.adform.net` | Adform |
+| cookie `uid` on `adform.net`; requests to `track.adform.net`, `adx.adform.net`, `cm.adform.net/cookie`, `c1.adform.net/serving/cookie/match` | Adform |
 
 Hosts include their subdomains (`region1.google-analytics.com` matches `google-analytics.com`). Cookie names also match
 storage keys of the same name.
@@ -47,7 +47,8 @@ Loading Google Tag Manager (`googletagmanager.com`) is not tracking by itself. I
 Loading Google's ad library (Google Publisher Tag) is not tracking by itself either: `gpt.js` and the other files under
 `/tag/js/` and `/pagead/managed/` on `securepubads.g.doubleclick.net`. Every other request to `doubleclick.net`
 counts, such as one for an ad (`/gampad/ads`), and so do cookies such as `__gads`. The library can also ask for ads on
-`pagead2.googlesyndication.com`. There only `/gampad/ads` counts, because the host also serves the library's own files.
+`pagead2.googlesyndication.com`. There only `/gampad/ads` and the Google Ads measurement ping (`/ccm/collect`) count,
+because the host also serves the library's own files.
 
 Meta's SDK for Facebook login (`sdk.js` on `connect.facebook.net`) is not tracking either. Only the Meta Pixel counts.
 

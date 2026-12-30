@@ -32,8 +32,8 @@ export const TRACKERS = [
     host: 'doubleclick.net',
     except: /^securepubads\.g\.doubleclick\.net\/(tag\/js|pagead\/managed)\//,
   },
-  // Only the ad request: the same host serves the ad library's own files.
-  { provider: 'Google Ads', category: 'advertising', host: 'googlesyndication.com', path: /^\/gampad\/ads$/ },
+  // Only the ad request and the Google Ads measurement ping: the same host serves the ad library's own files.
+  { provider: 'Google Ads', category: 'advertising', host: 'googlesyndication.com', path: /^\/(gampad\/ads|ccm\/collect)$/ },
   { provider: 'Google Ads', category: 'advertising', host: 'googleadservices.com' },
   { provider: 'Meta', category: 'advertising', name: /^_fb[pc]$/ },
   // Only the Pixel: the same host serves the SDK for Facebook login.
@@ -65,6 +65,9 @@ export const TRACKERS = [
   { provider: 'Adform', category: 'advertising', name: /^uid$/, domain: 'adform.net' },
   { provider: 'Adform', category: 'advertising', host: 'track.adform.net' },
   { provider: 'Adform', category: 'advertising', host: 'adx.adform.net' },
+  // Only the cookie sync, which shares visitor IDs with other ad companies.
+  { provider: 'Adform', category: 'advertising', host: 'cm.adform.net', path: /^\/cookie\/?$/ },
+  { provider: 'Adform', category: 'advertising', host: 'c1.adform.net', path: /^\/serving\/cookie\/match\/?$/ },
 ];
 
 /**
