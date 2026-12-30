@@ -25,7 +25,7 @@ runs:
       run: |
         cd "$GITHUB_ACTION_PATH"
         npm ci --omit=dev --no-audit --no-fund
-        npx playwright install --with-deps chromium
+        .github/install-browser.sh chromium # timeout: 5 minutes, then one retry
 
     - name: Scan
       id: scan

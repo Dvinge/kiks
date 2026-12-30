@@ -15,6 +15,7 @@ permissions:
 jobs:
   kiks:
     runs-on: ubuntu-latest
+    timeout-minutes: 20 # GitHub's own limit is 6 hours
     steps:
       - uses: actions/checkout@v7
       - uses: Dvinge/kiks@v0.3.1

@@ -11,6 +11,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # room for a browser install that takes two tries
     strategy:
       matrix:
         node: [20, 22]
@@ -21,7 +22,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: .github/install-browser.sh chromium
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -29,6 +30,7 @@ jobs:
   # The banner, the cookie page and the React hook in the other browsers; the job above runs them in Chromium
   banner:
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # room for a browser install that takes two tries
     strategy:
       fail-fast: false
       matrix:
@@ -40,7 +42,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: .github/install-browser.sh ${{ matrix.browser }}
       - run: npm run test:banner
         env:
           KIKS_BROWSER: ${{ matrix.browser }}
@@ -48,6 +50,7 @@ jobs:
   # The GitHub Action in action.yml, on two pages from test/fixtures
   action:
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # room for a browser install that takes two tries
     steps:
       - uses: actions/checkout@v7
       - name: Serve the test pages

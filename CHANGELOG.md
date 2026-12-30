@@ -6,6 +6,8 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Fixed
 
+- The GitHub Action no longer waits for hours when the browser install is stuck on a slow package mirror. It stops the
+  install after 5 minutes and tries once more. On macOS runners there is no limit, only the second try.
 - Scans of sites that never stop sending requests are faster: kiks waits at most 10 seconds after the page has loaded for
   the network to go quiet. Before, it waited 30 seconds per page load.
 - A scan no longer hangs when a script on the page or in an iframe never ends. After 30 seconds without an answer from the
