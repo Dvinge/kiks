@@ -4,6 +4,29 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ## Unreleased
 
+## 0.3.2 - 2026-12-30
+
+A small release that finds more tracking and spends less time waiting. Some sites can get another grade than with 0.3.1,
+although the site is the same:
+
+- Lower, often C instead of A: a site that asks Google for ads through `googlesyndication.com`, or sends the Google Ads
+  measurement ping, before a choice or after Reject. The same goes for requests to Adobe and Adform. Their cookies can
+  lower the grade to D or F.
+- Lower, B instead of A: a site whose Cookie Information banner has "Accept selected" but no Reject on the first layer.
+- Better, A instead of B: a site whose only Reject button says "Kun påkrævede" ("only required").
+
+The [known limits](#known-limits) are the same as in 0.3.0.
+
+```sh
+npx playwright install chromium
+npx github:Dvinge/kiks#v0.3.2 scan example.com --card card.png
+```
+
+### Changed
+
+- The [skill](skills/kiks/SKILL.md) names the kiks version it belongs to, and its commands run that version. Before, they
+  ran the newest code, also when the skill came from a release.
+
 ### Fixed
 
 - The GitHub Action no longer waits for hours when the browser install is stuck on a slow package mirror. It stops the

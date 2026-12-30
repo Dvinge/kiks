@@ -15,7 +15,7 @@ sets before any click, after Reject and after Accept, as a terminal report, JSON
 **Status: v0.3.** You can scan and grade a site, let your AI agent describe its cookies in `cookies.json`, check the
 site against that file with a [GitHub Action](docs/action.md), and use a first version of the [banner](docs/banner.md).
 New in v0.3: a [cookie page](docs/banner.md#cookie-page) built from the same file, and a
-[React hook](docs/banner.md#react). See the [changelog](CHANGELOG.md#031---2026-12-28) for what changed and the known
+[React hook](docs/banner.md#react). See the [changelog](CHANGELOG.md#032---2026-12-30) for what changed and the known
 limits.
 
 ## Try it
@@ -24,14 +24,14 @@ You need [Node.js](https://nodejs.org/) 20 or newer.
 
 ```sh
 npx playwright install chromium   # once: the browser kiks scans with
-npx github:Dvinge/kiks#v0.3.1 scan example.com --card card.png
+npx github:Dvinge/kiks#v0.3.2 scan example.com --card card.png
 ```
 
 ![Demo of kiks scan finding a Google Analytics cookie set before consent and writing a Grade D share card](docs/img/demo.gif)
 
 ## Usage
 
-`#v0.3.1` in the command above pins the release. Leave it out to run the newest code:
+`#v0.3.2` in the command above pins the release. Leave it out to run the newest code:
 `npx github:Dvinge/kiks scan example.com`.
 
 A real run against one of the test pages in this repo, which sets a Google Analytics cookie before anyone clicks:
@@ -112,7 +112,7 @@ To add it to a project for Claude Code, run this in the project's folder:
 
 ```sh
 mkdir -p .claude/skills/kiks
-curl -fsSL https://raw.githubusercontent.com/Dvinge/kiks/v0.3.1/skills/kiks/SKILL.md -o .claude/skills/kiks/SKILL.md
+curl -fsSL https://raw.githubusercontent.com/Dvinge/kiks/v0.3.2/skills/kiks/SKILL.md -o .claude/skills/kiks/SKILL.md
 ```
 
 Then say "set up kiks on this site". Any other agent that can run commands can use it too: ask it to read

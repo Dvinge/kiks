@@ -5,9 +5,10 @@ description: Identify the cookies and browser storage a website sets and write t
 
 # Set up kiks on a site
 
-Work out what each cookie and storage key on a site is, and write it in `cookies.json`. `kiks` below means
-`npx github:Dvinge/kiks`. It needs Node.js 20 and, once, `npx playwright install chromium`. If this file was fetched from
-a tag, such as `v0.3.1`, run `npx github:Dvinge/kiks#<that tag>` in every command below instead.
+Work out what each cookie and storage key on a site is, and write it in `cookies.json`.
+
+This file belongs to kiks v0.3.2. Run `npx github:Dvinge/kiks#v0.3.2` in every command below. That is what `kiks` means
+here. It needs Node.js 20 and, once, `npx playwright install chromium`.
 
 ## Rules
 
@@ -42,7 +43,7 @@ Use the `cookies.json` already in the project. If there is none, create it in th
 Then scan, with the output in a temporary file outside the project:
 
 ```sh
-npx github:Dvinge/kiks scan <url> --declared cookies.json --json > <tmp>/scan.json
+npx github:Dvinge/kiks#v0.3.2 scan <url> --declared cookies.json --json > <tmp>/scan.json
 ```
 
 Exit code `1` is normal here: it means something is undeclared or early, or the grade is D or F. `2` means there is no
@@ -135,8 +136,8 @@ Add one entry per identified item. Leave existing entries as they are; if one lo
 Run both, and fix the entries until `validate` says `ok` and `undeclared` has only the items you could not identify:
 
 ```sh
-npx github:Dvinge/kiks validate cookies.json
-npx github:Dvinge/kiks scan <url> --declared cookies.json --json > <tmp>/scan.json
+npx github:Dvinge/kiks#v0.3.2 validate cookies.json
+npx github:Dvinge/kiks#v0.3.2 scan <url> --declared cookies.json --json > <tmp>/scan.json
 ```
 
 The scan still exits with `1` while something is unidentified or early. New items can turn up in the second scan. Take
