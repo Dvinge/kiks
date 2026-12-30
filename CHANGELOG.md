@@ -4,6 +4,11 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ## Unreleased
 
+### Added
+
+- The [web page](https://dvinge.github.io/kiks/) shows the banner, the cookie page and the React hook, and links to their
+  docs and to the GitHub Action.
+
 ## 0.3.2 - 2026-12-30
 
 A small release that finds more tracking and spends less time waiting. Some sites can get another grade than with 0.3.1,
