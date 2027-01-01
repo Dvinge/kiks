@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>banner-necessary</title>
-<h1>?text: "Brug kun nødvendige" on plain buttons. ?classes: other texts, the classes of Cookie Information</h1>
+<h1>?text: "Brug kun nødvendige" on plain buttons. ?ok: "OK til nødvendige" and "OK til alle". ?classes: other texts, the classes of Cookie Information</h1>
 <div id="banner" hidden>
   <p>Vi bruger cookies.</p>
   <button hidden>Acceptér</button>
@@ -10,6 +10,10 @@
 </div>
 <script>
   const [hiddenYes, no, yes] = document.querySelectorAll('button');
+  if (location.search === '?ok') {
+    no.textContent = 'OK til nødvendige';
+    hiddenYes.textContent = yes.textContent = 'OK til alle';
+  }
   if (location.search === '?classes') {
     no.textContent = 'Det vigtigste er nok';
     hiddenYes.textContent = yes.textContent = 'Det er fint';

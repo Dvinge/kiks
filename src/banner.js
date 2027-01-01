@@ -8,9 +8,9 @@
 // Button or link text (accessible name, whole text), English and Danish.
 // "Acceptér" is written with a precomposed é or with e + a combining accent (U+0301); both match.
 export const ACCEPT_TEXT =
-  /^(accept|allow|accept(e|é|e\u0301)r|tillad|godkend)( all| alle)?( cookies)?$|^(ok|okay|i agree|jeg accept(e|é|e\u0301)rer|ja tak)$|^(ja( tak)? til|yes to)( alle| all)? cookies$/i;
+  /^(accept|allow|accept(e|é|e\u0301)r|tillad|godkend)( all| alle)?( cookies)?$|^(ok|okay|i agree|jeg accept(e|é|e\u0301)rer|ja tak|ok til alle( cookies)?)$|^(ja( tak)? til|yes to)( alle| all)? cookies$/i;
 export const REJECT_TEXT =
-  /^(reject|decline|deny|refuse|afvis)( all| alle)?( cookies)?$|^((brug )?kun (nødvendige|påkrævede)|only necessary|necessary only)( cookies)?$|^nej tak$|^(nej( tak)? til|no to)( alle| all)? cookies$/i;
+  /^(reject|decline|deny|refuse|afvis)( all| alle)?( cookies)?$|^((brug )?kun (nødvendige|påkrævede)|only necessary|necessary only|ok til nødvendige)( cookies)?$|^nej tak$|^(nej( tak)? til|no to)( alle| all)? cookies$/i;
 
 // Buttons of common consent platforms, for when the text is something else ("Ja tak", "Nej tak").
 const ACCEPT_CSS = [

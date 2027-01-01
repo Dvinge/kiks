@@ -213,8 +213,8 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     expect(grade(r).lines).toContain('after Accept: sets 1 tracking cookie');
   });
 
-  it.concurrent.each(['text', 'classes'])(
-    'banner-necessary: Accept and Reject are found by their %s, all three visits run',
+  it.concurrent.each(['text', 'ok', 'classes'])(
+    'banner-necessary?%s: Accept and Reject are found, all three visits run',
     async (kind) => {
       const r = await scanFixture(`banner-necessary.html?${kind}`);
       expect(r.banner).toEqual({ found: true, accept: true, reject: true, platform: null, notice: false });

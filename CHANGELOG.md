@@ -11,6 +11,8 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Fixed
 
+- Banners with the buttons "OK til alle" ("OK to all") and "OK til nødvendige" ("OK to necessary") are found, so kiks
+  tests Reject and Accept there. Before, it only said that it could not find the buttons.
 - Google's storage key `_gcl_ls` no longer counts as tracking while it holds only the
   [load status of Google's tag](docs/grading.md#which-items-count-as-tracking), which has no ID. A site that stored
   nothing else from the tracker list before a choice could get D or F for it. With anything else in it the key still
