@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>refused-other</title>
+<h1>Failed requests a healthy site can have: none of them is a refused script of its own</h1>
+<script src="/error?404"></script>
+<script src="{{THIRD}}/error?403"></script>
+<script src="{{THIRD}}/error?429"></script>
+<img src="/error?403" alt="">
+<script>
+  fetch('/error?403');
+  fetch('/error?429');
+</script>

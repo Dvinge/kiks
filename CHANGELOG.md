@@ -11,6 +11,9 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Fixed
 
+- A site that refuses its own scripts (403 or 429), as bot protection does, no longer gets a grade for half a page. kiks
+  tries again, and if a script is still refused it exits with `2` and
+  [names the status and the script](docs/grading.md#when-the-site-answered-with-an-error).
 - The Google Ads measurement ping (`/ccm/collect`) counts as tracking on `google.com` too, as it already did on
   `googlesyndication.com`. So do the Google Ads pings `/pagead/1p-conversion/` and `/pagead/1p-user-list/` there. A site
   that sends one of them before a choice or after Reject now gets C where it could get A. Nothing else on

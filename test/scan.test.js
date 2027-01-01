@@ -19,6 +19,8 @@ let port = 0;
 
 /**
  * Page loads of banner-script.html per query string. `?break=<n>` breaks the connection of its script in the first n.
+ * `?refuse=<status>` answers the script with that status: in the first `&first=<n>` loads, or once `&choice=<value>` is
+ * saved.
  * @type {Map<string, number>}
  */
 const loads = new Map();
@@ -32,6 +34,9 @@ beforeAll(async () => {
     if (file === 'banner-script.js') {
       const page = new URL(req.headers.referer ?? '');
       if ((loads.get(page.search) ?? 0) <= Number(page.searchParams.get('break'))) return req.socket.resetAndDestroy();
+      const { refuse, first, choice } = Object.fromEntries(page.searchParams);
+      const refused = choice ? req.headers.cookie?.includes(`consent=${choice}`) : (loads.get(page.search) ?? 0) <= Number(first);
+      if (refuse && refused) return res.writeHead(Number(refuse)).end();
       return res.writeHead(200, { 'content-type': 'text/javascript' }).end(await readFile(new URL('fixtures/banner-script.js', import.meta.url)));
     }
     if (file === 'reset') return req.socket.resetAndDestroy();
@@ -290,6 +295,37 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
       `the page did not load fully in 3 tries, so there is no grade (net::ERR_CONNECTION_RESET: http://127.0.0.1:${port}/banner-script.js)`,
     );
     expect(loads.get('?break=99')).toBe(3);
+  });
+
+  it.concurrent.each([403, 429])('banner-script: a script the site refuses with %i on every visit gives an error, not a grade', async (status) => {
+    const query = `?refuse=${status}&first=99`;
+    await expect(scanFixture(`banner-script.html${query}`)).rejects.toThrow(
+      `the page did not load fully in 3 tries, so there is no grade (the site answered ${status}: http://127.0.0.1:${port}/banner-script.js)`,
+    );
+    expect(loads.get(query)).toBe(3);
+  });
+
+  it.concurrent.each([403, 429])('banner-script: a script refused with %i on the first visit only is tried again and graded', async (status) => {
+    const query = `?refuse=${status}&first=1`;
+    const r = await scanFixture(`banner-script.html${query}`);
+    expect(r.banner).toMatchObject({ found: true, accept: true, reject: true });
+    expect(grade(r).grade).toBe('D');
+    expect(loads.get(query)).toBe(6);
+  });
+
+  it.concurrent.each([
+    [403, 'necessary'],
+    [429, 'necessary'],
+    [403, 'all'],
+    [429, 'all'],
+  ])('banner-script: a script refused with %i after the choice "%s" gives no grade', async (status, choice) => {
+    await expect(scanFixture(`banner-script.html?refuse=${status}&choice=${choice}`)).rejects.toThrow(`(the site answered ${status}: `);
+  });
+
+  it.concurrent('refused-other: a missing script, a refused image or fetch, and a refused script on another site change nothing', async () => {
+    const r = await scanFixture('refused-other.html');
+    expect(r.runs.before.requests).toEqual([{ url: `http://localhost:${port}/error` }]);
+    expect(grade(r).grade).toBe('A');
   });
 
   it.concurrent('a page whose own connection keeps breaking gives the same error', async () => {

@@ -44,6 +44,12 @@ const PLATFORM_BANNER_MS = 10_000;
 const BROKEN_CONNECTION =
   /ERR_(NETWORK_CHANGED|INTERNET_DISCONNECTED|NETWORK_IO_SUSPENDED|CONNECTION_(RESET|CLOSED|ABORTED|TIMED_OUT)|TIMED_OUT|ADDRESS_UNREACHABLE|EMPTY_RESPONSE)\b/;
 
+/**
+ * Statuses that refuse a visitor: bot protection (403) and rate limits (429). A page whose own scripts get one is half a
+ * page. Not 404: many healthy sites have a dead script tag.
+ */
+const REFUSED = new Set([403, 429]);
+
 /** The longest wait for a quiet network after the page has loaded. Some pages never go quiet (polling, live chat). */
 const IDLE_MS = 10_000;
 
@@ -101,7 +107,8 @@ async function launch() {
 }
 
 /**
- * A visit where no request was lost to a broken connection, trying again in a fresh profile when one was.
+ * A visit where no request was lost to a broken connection and the site refused none of its own scripts, trying again in
+ * a fresh profile when that happened.
  * @param {Browser} browser
  * @param {string} url
  * @param {'accept' | 'reject' | null} click
@@ -132,7 +139,8 @@ async function visit(browser, url, click, opts) {
  * @param {string} url
  * @param {'accept' | 'reject' | null} click
  * @param {Required<ScanOptions>} opts
- * @param {Map<string, string>} broken  Filled with the requests lost to a broken connection.
+ * @param {Map<string, string>} broken  Filled with the requests lost to a broken connection and the site's own refused
+ *                                      scripts, each with its error.
  * @returns {Promise<{ banner: ScanResult['banner'], run: Run | null }>}
  */
 async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs }, broken) {
@@ -158,8 +166,15 @@ async function visitOnce(browser, url, click, { timeoutMs, settleMs, bannerMs },
     const page = await context.newPage();
     page.setDefaultTimeout(timeoutMs);
     let status = 0; // of the page's last navigation: goto() only knows the first
+    let pageHost = '';
     page.on('response', (r) => {
-      if (r.request().isNavigationRequest() && r.frame() === page.mainFrame()) status = r.status();
+      const request = r.request();
+      const { hostname } = new URL(r.url());
+      if (request.isNavigationRequest()) {
+        if (r.frame() === page.mainFrame()) [status, pageHost] = [r.status(), hostname];
+      } else if (status < 400 && REFUSED.has(r.status()) && request.resourceType() === 'script' && sameSite(hostname, pageHost)) {
+        broken.set(r.url(), `the site answered ${r.status()}`); // on an error page the page's own status is the reason
+      }
     });
     const failOnErrorPage = () => {
       if (status >= 400) throw new Error(`the site answered ${status}, so there is no grade (it may block automated browsers)`);

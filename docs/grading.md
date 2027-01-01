@@ -140,6 +140,19 @@ This goes for all three visits, and for the reload after a click. Some sites ans
 then load the real page by themselves. kiks waits up to ten seconds for that and grades the real page. A block page that
 answers 200 looks like any other page to kiks, so check the site yourself if a result surprises you.
 
+The page can also load while the site refuses its own scripts, which bot protection does. Then the banner or a tracker may
+be missing. If a script on the same site answers 403 or 429, kiks makes that visit again in a fresh browser, at most three
+tries in all, as it does [when the page did not load fully](#when-the-page-did-not-load-fully). If a script is still
+refused on the third try, there is no grade and no card: kiks exits with `2` and names the status and the script:
+
+```
+kiks: could not scan https://example.com: the page did not load fully in 3 tries, so there is no grade (the site answered 403: https://example.com/app.js)
+```
+
+These change nothing: a script that is missing (404), a refused image or data request, and a refused script on another
+site. Some file hosts answer 403 for a file that does not exist. If the script in the message is a dead one, remove its
+tag and scan again.
+
 ### When Reject is not found
 
 If the banner has no Reject button on its first layer, kiks does not make the Reject visit. The report says
