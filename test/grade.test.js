@@ -212,6 +212,15 @@ describe('trackers', () => {
     }
   });
 
+  it('matches only the Google Ads pings on google.com', () => {
+    for (const path of ['ccm/collect?en=page_view', 'pagead/1p-conversion/123/?random=1', 'pagead/1p-user-list/123/?random=1']) {
+      expect(matchRequest(`https://www.google.com/${path}`)).toMatchObject({ provider: 'Google Ads', category: 'advertising' });
+    }
+    for (const path of ['', 'recaptcha/api.js', 'maps/embed', 'search?q=/ccm/collect', 'ccm/collect.js', 'x/ccm/collect']) {
+      expect(matchRequest(`https://www.google.com/${path}`)).toBeUndefined();
+    }
+  });
+
   it("matches Adobe's visitor ID cookies and ID service", () => {
     for (const name of ['AMCV_1FD6776A524453CC0A490D44%40AdobeOrg', 'AMCV_1FD6776A524453CC0A490D44@AdobeOrg', 's_ecid']) {
       expect(matchName(name, '.example.com')).toMatchObject({ provider: 'Adobe', category: 'analytics' });

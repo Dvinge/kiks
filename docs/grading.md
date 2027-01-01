@@ -26,7 +26,7 @@ Each entry names the provider and a category (analytics or advertising). Example
 | cookies `_ga`, `_ga_*`, `_gid`, `_gat*` | Google Analytics |
 | requests to `google-analytics.com`, `analytics.google.com` | Google Analytics |
 | cookies `_gcl_*`, `__gads`, `__gpi`; `IDE` and `test_cookie` on `doubleclick.net` | Google Ads |
-| requests to `doubleclick.net`, `googleadservices.com`, and to `/gampad/ads` and `/ccm/collect` on `googlesyndication.com` | Google Ads |
+| requests to `doubleclick.net`, `googleadservices.com`, to `/gampad/ads` and `/ccm/collect` on `googlesyndication.com`, and to `/ccm/collect`, `/pagead/1p-conversion/` and `/pagead/1p-user-list/` on `google.com` | Google Ads |
 | cookies `_fbp`, `_fbc`; requests to `facebook.com/tr`, and to `fbevents.js` and `/signals/` on `connect.facebook.net` | Meta |
 | cookies `_pk_id`, `_pk_ses`, `_pk_cvar`, `_pk_ref`, also with a suffix (`_pk_id.1.608e`) | Matomo |
 | cookies `nmstat`, `siteimproveses`; requests to `siteimproveanalytics.com`, `siteimproveanalytics.io` | Siteimprove |
@@ -49,6 +49,10 @@ Loading Google's ad library (Google Publisher Tag) is not tracking by itself eit
 counts, such as one for an ad (`/gampad/ads`), and so do cookies such as `__gads`. The library can also ask for ads on
 `pagead2.googlesyndication.com`. There only `/gampad/ads` and the Google Ads measurement ping (`/ccm/collect`) count,
 because the host also serves the library's own files.
+
+On `www.google.com` only the Google Ads pings count: the same measurement ping (`/ccm/collect`),
+`/pagead/1p-conversion/` and `/pagead/1p-user-list/`. Nothing else there does, because reCAPTCHA, maps, search and
+sign-in use the same host.
 
 Meta's SDK for Facebook login (`sdk.js` on `connect.facebook.net`) is not tracking either. Only the Meta Pixel counts.
 

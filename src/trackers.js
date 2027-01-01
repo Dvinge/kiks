@@ -34,6 +34,13 @@ export const TRACKERS = [
   },
   // Only the ad request and the Google Ads measurement ping: the same host serves the ad library's own files.
   { provider: 'Google Ads', category: 'advertising', host: 'googlesyndication.com', path: /^\/(gampad\/ads|ccm\/collect)$/ },
+  // Only the Google Ads pings: reCAPTCHA, maps, search and sign-in use the same host.
+  {
+    provider: 'Google Ads',
+    category: 'advertising',
+    host: 'google.com',
+    path: /^\/(ccm\/collect$|pagead\/1p-(conversion|user-list)\/)/,
+  },
   { provider: 'Google Ads', category: 'advertising', host: 'googleadservices.com' },
   { provider: 'Meta', category: 'advertising', name: /^_fb[pc]$/ },
   // Only the Pixel: the same host serves the SDK for Facebook login.
