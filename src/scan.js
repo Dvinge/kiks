@@ -3,7 +3,7 @@ import { setTimeout } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { findBanner, hasCookieNotice } from './banner.js';
 import { BARE_HOST, stripUrl, valueShape, watchSetters } from './setby.js';
-import { matchPlatform } from './trackers.js';
+import { isLoadStatusOnly, matchPlatform } from './trackers.js';
 
 /** @typedef {import('./types.js').ScanResult} ScanResult */
 /** @typedef {import('./types.js').Run} Run */
@@ -306,6 +306,7 @@ async function record(page, requests, setters) {
     area,
     setBy: setters.storage(area, origin, key),
     valueShape: valueShape(value),
+    ...(isLoadStatusOnly(key, value) && { loadStatusOnly: /** @type {const} */ (true) }),
   }));
   const thirdParty = [...requests].filter((u) => /^https?:/.test(u) && !sameSite(new URL(u).hostname, host));
   return { cookies, storage, requests: [...new Set(thirdParty.map(stripUrl))].map((url) => ({ url })) };

@@ -75,6 +75,16 @@ describe('compare', () => {
     expect(grade(r).grade).toBe('F');
     expect(report(r, grade(r), { comparison: c })).toContain('is on the known tracker list (Google Analytics)');
   });
+
+  it('_gcl_ls with only a load status is no conflict; the visit that adds an ID is', () => {
+    const status = { ...empty, storage: [{ key: '_gcl_ls', area: /** @type {const} */ ('local'), loadStatusOnly: /** @type {const} */ (true) }] };
+    const id = { ...empty, storage: [{ key: '_gcl_ls', area: /** @type {const} */ ('local') }] };
+    const declared = [item('_gcl_ls', 'essential', 'localStorage')];
+    expect(compare(scan({ before: status }), declared).conflicts).toEqual([]);
+    const both = scan({ before: status, accept: id });
+    expect(compare(both, declared).conflicts).toMatchObject([{ name: '_gcl_ls', visits: ['accept'] }]);
+    expect(compare(both, []).undeclared).toEqual([{ name: '_gcl_ls', kind: 'localStorage', visits: ['before', 'accept'] }]);
+  });
 });
 
 describe('exit code with a comparison', () => {

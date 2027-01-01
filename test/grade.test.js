@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { grade } from '../src/grade.js';
-import { matchName, matchPlatform, matchRequest } from '../src/trackers.js';
+import { isLoadStatusOnly, matchName, matchPlatform, matchRequest } from '../src/trackers.js';
 
 /** @typedef {import('../src/types.js').Run} Run */
 /** @typedef {import('../src/types.js').ScanResult} ScanResult */
@@ -147,6 +147,14 @@ describe('grade', () => {
 });
 
 describe('trackers', () => {
+  it('_gcl_ls without an ID: only the known fields of a JSON object', () => {
+    expect(isLoadStatusOnly('_gcl_ls', '{"schema":"gcl","version":1,"gtg_load_status":{"status":2}}')).toBe(true);
+    for (const value of ['{"gtg_load_status":{},"new":1}', '123', '"abc"', 'null', '', '{']) {
+      expect(isLoadStatusOnly('_gcl_ls', value)).toBe(false);
+    }
+    expect(isLoadStatusOnly('_gcl_au', '{"schema":"gcl"}')).toBe(false);
+  });
+
   it('matches names, with a domain where the name alone is too common', () => {
     expect(matchName('_gid', '.example.com')?.provider).toBe('Google Analytics');
     expect(matchName('IDE', '.doubleclick.net')?.provider).toBe('Google Ads');

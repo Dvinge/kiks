@@ -332,6 +332,26 @@ describe('scan fixtures', { timeout: 60_000 }, () => {
     await expect(scanFixture('reset')).rejects.toThrow('the page did not load fully in 3 tries');
   });
 
+  it.concurrent('gcl-ls: only a load status is listed, not graded, and no value is in the result', async () => {
+    const value = '{"schema":"gcl","version":1,"gtg_load_status":{"status":2,"expires":1798885643346}}';
+    const r = await scanFixture(`gcl-ls.html?${encodeURIComponent(value)}`);
+    expect(grade(r).grade).toBe('A');
+    expect(grade(r).items.before).toEqual([{ kind: 'storage', name: '_gcl_ls', tracking: false }]);
+    expect(r.runs.before.storage).toMatchObject([{ key: '_gcl_ls', loadStatusOnly: true, valueShape: { length: 83, kind: 'json-like' } }]);
+    expect(JSON.stringify(r.runs)).not.toMatch(/gtg_load_status|1798885643346/);
+  });
+
+  it.concurrent.each([
+    '{"schema":"gcl","version":1,"gsid_dc":{"value":{"joinId":"SECRET"}}}',
+    '{"schema":"gcl","version":1,"gtg_load_status":{"status":2},"gcl_ctr":{"value":{"SECRET":1}}}',
+    'SECRET',
+  ])('gcl-ls: %s counts as tracking', async (value) => {
+    const r = await scanFixture(`gcl-ls.html?${encodeURIComponent(value)}`);
+    expect(grade(r).grade).toBe('F');
+    expect(grade(r).items.before).toMatchObject([{ name: '_gcl_ls', tracking: true, provider: 'Google Ads' }]);
+    expect(JSON.stringify(r.runs)).not.toContain('SECRET');
+  });
+
   it.concurrent('set-by: records who set each item, and never a value or a query string', async () => {
     const r = await scanFixture('set-by.html');
     const page = `http://127.0.0.1:${port}/set-by.html`;

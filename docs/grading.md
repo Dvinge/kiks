@@ -41,6 +41,10 @@ Each entry names the provider and a category (analytics or advertising). Example
 Hosts include their subdomains (`region1.google-analytics.com` matches `google-analytics.com`). Cookie names also match
 storage keys of the same name.
 
+One exception: the storage key `_gcl_ls` is unknown while it holds only the load status of Google's tag (no fields but
+`schema`, `version` and `gtg_load_status`). That says whether a script loaded, and has no visitor or click ID. With any
+other field, or a value kiks cannot read, it counts as tracking.
+
 Loading Google Tag Manager (`googletagmanager.com`) is not tracking by itself. If the tags it loads set `_ga` or call
 `google-analytics.com`, those items count.
 

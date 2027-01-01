@@ -112,6 +112,22 @@ export function matchName(name, domain, trackers = TRACKERS) {
 }
 
 /**
+ * Whether a storage item is Google's `_gcl_ls` with only the load status of its tag: no visitor or click ID. Any other
+ * field, or a value that is not a JSON object, may hold one.
+ * @param {string} key
+ * @param {string} value
+ */
+export function isLoadStatusOnly(key, value) {
+  if (key !== '_gcl_ls') return false;
+  try {
+    const data = JSON.parse(value);
+    return typeof data === 'object' && Object.keys(data).every((k) => ['schema', 'version', 'gtg_load_status'].includes(k));
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The tracker a request goes to, if any.
  * @param {string} url
  * @param {Tracker[]} [trackers]

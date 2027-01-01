@@ -31,7 +31,9 @@ A cookie:
 }
 ```
 
-A storage item has `key`, `area` (`local` or `session`), `setBy` and `valueShape`.
+A storage item has `key`, `area` (`local` or `session`), `setBy` and `valueShape`. It also has
+`"loadStatusOnly": true` when it is Google's `_gcl_ls` with [only a load status](grading.md#which-items-count-as-tracking)
+in it, which does not count as tracking.
 
 ## setBy
 

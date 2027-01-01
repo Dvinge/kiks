@@ -44,7 +44,7 @@ function classify(run) {
     if (!items.get(`${kind}:${name}`)?.tracking) items.set(`${kind}:${name}`, item);
   };
   for (const c of run.cookies) add('cookie', c.name, matchName(c.name, c.domain));
-  for (const s of run.storage) add('storage', s.key, matchName(s.key, undefined));
+  for (const s of run.storage) add('storage', s.key, s.loadStatusOnly ? undefined : matchName(s.key, undefined));
   for (const r of run.requests) add('request', new URL(r.url).hostname, matchRequest(r.url));
   return [...items.values()].sort(byWeight);
 }

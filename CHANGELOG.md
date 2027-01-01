@@ -11,6 +11,10 @@ All notable changes to kiks are listed here. The format follows [Keep a Changelo
 
 ### Fixed
 
+- Google's storage key `_gcl_ls` no longer counts as tracking while it holds only the
+  [load status of Google's tag](docs/grading.md#which-items-count-as-tracking), which has no ID. A site that stored
+  nothing else from the tracker list before a choice could get D or F for it. With anything else in it the key still
+  counts.
 - A site that refuses its own scripts (403 or 429), as bot protection does, no longer gets a grade for half a page. kiks
   tries again, and if a script is still refused it exits with `2` and
   [names the status and the script](docs/grading.md#when-the-site-answered-with-an-error).

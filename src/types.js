@@ -36,6 +36,7 @@
  * @property {'local' | 'session'} area
  * @property {SetBy | null} [setBy]  Set by the scanner: null when the write was not seen.
  * @property {ValueShape} [valueShape]
+ * @property {true} [loadStatusOnly]  Set by the scanner: a tracker's key that holds no ID, so it does not count as tracking.
  */
 
 /**

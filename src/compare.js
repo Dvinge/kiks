@@ -11,7 +11,7 @@ import { matchName } from './trackers.js';
 /**
  * A cookie or storage key the scan found, in `cookies.json` terms, with what the scan recorded about it.
  * @typedef {{ name: string, kind: DeclaredItem['kind'], visits: Visit[] }
- *   & Partial<Omit<Cookie, 'name'>>} Found
+ *   & Partial<Omit<Cookie, 'name'> & Pick<StorageItem, 'loadStatusOnly'>>} Found
  */
 
 /**
@@ -51,6 +51,7 @@ function collect(runs) {
       else {
         if (!seen.visits.includes(visit)) seen.visits.push(visit); // same name on two cookie paths
         seen.setBy ??= rest.setBy; // the write may have been missed in the earlier visit
+        if (!('loadStatusOnly' in rest)) delete seen.loadStatusOnly; // a later visit added an ID
       }
     }
   }
@@ -92,7 +93,10 @@ export function compare(result, declared) {
       out.undeclared.push(f);
     } else if (d.category === 'essential') {
       const tracker = matchName(name, f.domain);
-      if (tracker) out.conflicts.push({ name, kind, provider: tracker.provider, visits });
+      const tracking = visits.filter(
+        (v) => !result.runs[v]?.storage.some((s) => s.key === name && `${s.area}Storage` === kind && s.loadStatusOnly),
+      );
+      if (tracker && tracking.length) out.conflicts.push({ name, kind, provider: tracker.provider, visits: tracking });
     } else {
       const early = visits.filter((v) => v !== 'accept');
       if (early.length) out.early.push({ name, kind, category: d.category, visits: early });
